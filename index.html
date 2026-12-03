@@ -60,6 +60,54 @@ body {
   user-select: none;
 }
 
+/* 遊玩計時器：固定在右上角 */
+.timer {
+  position: fixed;
+  z-index: 50;
+  top: calc(4px + env(safe-area-inset-top, 0px));
+  right: calc(8px + env(safe-area-inset-right, 0px));
+  padding: 2px 9px;
+  border: 1px solid rgba(145,180,111,.6);
+  border-radius: 999px;
+  background: rgba(17,23,25,.8);
+  color: #b9dca0;
+  font: 700 11px/1.5 ui-monospace, Menlo, monospace;
+  letter-spacing: .5px;
+  pointer-events: none;
+}
+
+.timer.paused {
+  color: #d6b46d;
+  border-color: rgba(214,180,109,.55);
+}
+
+.time-box {
+  margin: 14px 0 6px;
+  padding: 12px;
+  border: 1px solid #91b46f;
+  border-radius: 8px;
+  background: rgba(0,0,0,.22);
+  text-align: center;
+}
+
+.time-label {
+  font: 700 12px monospace;
+  letter-spacing: 1px;
+  color: #b9cba9;
+}
+
+.time-value {
+  font: 800 30px/1.3 ui-monospace, Menlo, monospace;
+  color: #d6f0c0;
+}
+
+.time-verdict {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--amber);
+}
+
 body::before {
   content: "";
   position: fixed;
@@ -769,6 +817,8 @@ p {
 
 <div class="maker" aria-label="製作：華華">製作 ✦ 華華</div>
 
+<div class="timer" id="timer" aria-live="off" hidden>⏱ 00:00</div>
+
 <div class="app">
 
 <header class="topbar">
@@ -983,6 +1033,7 @@ function reportText() {
   if (s.entries.length) lines.push(`最後作答：${fmtTime(s.entries[s.entries.length - 1].at)}`);
   lines.push(`作答次數：${s.total}（答對 ${s.right}、答錯 ${s.wrong}）`);
   lines.push(`正確率：${s.rate}%`);
+  lines.push(`遊玩時間：${fmtDuration(runId ? timerNow() : (report?.elapsedMs || 0))}（不含階段轉換）`);
   lines.push("");
 
   if (s.wrongScenes.length) {
@@ -1044,6 +1095,7 @@ function showReport() {
         <div><b>${s.wrong}</b><span>答錯</span></div>
         <div><b>${s.rate}%</b><span>正確率</span></div>
       </div>
+      <p class="note" style="text-align:center">⏱ 遊玩時間 ${fmtDuration(runId ? timerNow() : (report?.elapsedMs || 0))}（不含階段轉換）</p>
 
       <div class="steps-head" style="color:#ff9b9b">答錯紀錄</div>
       ${wrongHtml}
@@ -1101,6 +1153,94 @@ function reportButton(cls = "action secondary reveal d2") {
   b.textContent = "📋 查看成績單";
   b.addEventListener("click", showReport);
   return b;
+}
+
+
+// =================================
+// 遊玩計時器（正計時）
+// 三大階段轉換畫面（敵火下 → 戰術區 → 後送）不計時
+// =================================
+
+const timerEl = document.getElementById("timer");
+
+let timerMs = 0;          // 已累計的毫秒
+let timerSince = null;    // 正在計時的起點；null 代表暫停
+let timerTick = null;
+
+function timerNow() {
+  return timerMs + (timerSince ? Date.now() - timerSince : 0);
+}
+
+function fmtDuration(ms) {
+  const t = Math.floor(ms / 1000);
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const s = t % 60;
+  const mm = String(m).padStart(2, "0");
+  const ss = String(s).padStart(2, "0");
+  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+function fmtDurationZh(ms) {
+  const t = Math.round(ms / 1000);
+  const m = Math.floor(t / 60);
+  const s = t % 60;
+  return m ? `${m} 分 ${s} 秒` : `${s} 秒`;
+}
+
+function timerRender() {
+  if (!runId) { timerEl.hidden = true; return; }
+  timerEl.hidden = false;
+  timerEl.textContent = (timerSince ? "⏱ " : "⏸ ") + fmtDuration(timerNow());
+  timerEl.classList.toggle("paused", !timerSince);
+}
+
+function timerStart() {
+  if (!runId || timerSince) return;
+  timerSince = Date.now();
+  if (!timerTick) timerTick = setInterval(timerRender, 500);
+  timerRender();
+}
+
+function timerPause() {
+  if (timerSince) {
+    timerMs += Date.now() - timerSince;
+    timerSince = null;
+  }
+  if (report) { report.elapsedMs = timerMs; saveReport(); }
+  timerRender();
+}
+
+function timerReset() {
+  timerMs = 0;
+  timerSince = null;
+  timerRender();
+}
+
+// 重新開始一輪（同一模式），計時與成績單都歸零
+function restartRun() {
+  runId = Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36);
+  startReport();
+  timerReset();
+}
+
+// 全流程完成時間評語
+function timeVerdict(ms) {
+  const min = ms / 60000;
+  if (min <= 8)  return "你很棒👍流程非常熟悉";
+  if (min <= 12) return "恭喜完成但是時間上很緊繃，如果加上操作動作要再加快💨";
+  if (min <= 16) return "完成了！但時間偏長，多練習幾次讓流程更順💪";   // 暫定文字（12～16 分鐘）
+  return "你對流程的判斷還需要更熟練💪加上動作可能會來不及😱😱";
+}
+
+function timeBox(label) {
+  const ms = timerNow();
+  return `
+    <div class="time-box">
+      <div class="time-label">${label}</div>
+      <div class="time-value">⏱ ${fmtDuration(ms)}</div>
+      <div class="note">（${fmtDurationZh(ms)}，不含三大階段轉換畫面）</div>
+    </div>`;
 }
 
 
@@ -2085,6 +2225,8 @@ function shell(n, heading, description, sceneLabel, sceneKey, opts = {}) {
 
   statusEl.textContent = "MISSION ACTIVE";
 
+  if (opts.pause) timerPause(); else timerStart();
+
   return `
     <div class="kicker">
       COMBAT LIFESAVER SIMULATION${playerName ? ` · 玩家 ${esc(playerName)}` : ""}
@@ -2609,7 +2751,8 @@ function renderStage5() {
     "05. 戰術區照護",
     "",
     "CASEVAC → TFC",
-    "stage5"
+    "stage5",
+    { pause:true }
   );
 
   const panel = document.createElement("section");
@@ -5004,7 +5147,7 @@ function renderTfcComplete() {
     "",
     "MISSION 002 CLEAR",
     "stage5",
-    { mission:"002", total:5, label:"MISSION 002 COMPLETE" }
+    { mission:"002", total:5, label:"MISSION 002 COMPLETE", pause:true }
   );
 
   ctx = {};
@@ -5016,6 +5159,7 @@ function renderTfcComplete() {
     <div class="panel-title">✓ MISSION 002 COMPLETE / 戰術區照護完成</div>
     <h2>辛苦了👏 戰術區照護 MARCH / PAWS 全部完成！</h2>
     <p>傷患狀況已穩定，準備撤離。</p>
+    ${timeBox(mode === "full" ? "目前累計時間" : "戰術區照護花費時間")}
     <p class="note">下一階段：後送照護（Tactical Evacuation Care，MISSION 003）。</p>
   `;
 
@@ -5027,7 +5171,7 @@ function renderTfcComplete() {
   const again = document.createElement("button");
   again.className = "action secondary reveal d2";
   again.textContent = "↻ 再玩一次戰術區照護";
-  again.addEventListener("click", renderTfcMenu);
+  again.addEventListener("click", () => { restartRun(); renderTfcMenu(); });
 
   const home = document.createElement("button");
   home.className = "action secondary reveal d2";
@@ -5246,7 +5390,7 @@ function renderFinale() {
     "",
     "ALL MISSIONS COMPLETE",
     "finale",
-    { mission:"003", total:1, label:"ALL MISSIONS COMPLETE" }
+    { mission:"003", total:1, label:"ALL MISSIONS COMPLETE", pause:true }
   );
 
   ctx = {};
@@ -5263,8 +5407,18 @@ function renderFinale() {
     <p>
       當然這只是一個小小趣味體驗，希望能對遊玩的你們有所幫助，學習加油💪💪
     </p>
+    ${timeBox(mode === "full" ? "全流程總花費時間" : "本次花費時間")}
+    ${mode === "full" ? `<div class="time-verdict">${timeVerdict(timerNow())}</div>` : ""}
     <p class="finale-sign">小遊戲製作人 留</p>
   `;
+
+  // 後台紀錄完成時間（有登入、有權限時）
+  if (logDoc) {
+    logDoc.collection("events").add({
+      name: playerName, mode, runId, at: new Date().toISOString(),
+      type: "finish", elapsedMs: timerNow(), elapsed: fmtDuration(timerNow())
+    }).catch(stopLogging);
+  }
 
   const home = document.createElement("button");
 
@@ -5294,7 +5448,7 @@ function renderTfcMenu() {
     "",
     "TACTICAL FIELD CARE",
     "stage5",
-    { mission:"002", total:7, label:"MARCH / PAWS" }
+    { mission:"002", total:7, label:"MARCH / PAWS", pause:true }
   );
 
   ctx = {};   // 選單本身不列入作答紀錄
@@ -5349,6 +5503,10 @@ function renderTfcMenu() {
 // =================================
 
 function renderHome() {
+
+  timerPause();
+  runId = "";
+  timerRender();
 
   statusEl.textContent = "SYSTEM READY";
   ctx = {};
@@ -5488,6 +5646,7 @@ function beginRun(m) {
   mode = m;
   runId = Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36);
   startReport();
+  timerReset();
   saveProfile();
 
   return true;
@@ -5503,7 +5662,7 @@ function renderCufDone() {
 
   stage = 5;
 
-  game.innerHTML = shell(5, "05. 撤離成功", "", "MISSION 001 CLEAR", "stage5");
+  game.innerHTML = shell(5, "05. 撤離成功", "", "MISSION 001 CLEAR", "stage5", { pause:true });
 
   const panel = document.createElement("section");
 
@@ -5512,12 +5671,13 @@ function renderCufDone() {
     <div class="panel-title">✓ MISSION 001 COMPLETE / 敵火下作業完成</div>
     <h2>恭喜你成功帶領傷員撤離至 TFC！</h2>
     <p>敵火下作業（Care Under Fire）階段完成。</p>
+    ${timeBox(mode === "cuf" ? "敵火下作業花費時間" : "目前累計時間")}
   `;
 
   const again = document.createElement("button");
   again.className = "action reveal d1";
   again.textContent = "↻ 再玩一次敵火下作業";
-  again.addEventListener("click", startGame);
+  again.addEventListener("click", () => { restartRun(); startGame(); });
 
   const next = document.createElement("button");
   next.className = "action secondary reveal d1";
