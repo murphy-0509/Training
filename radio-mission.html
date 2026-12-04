@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08111b">
+<meta name="description" content="RADIO MISSION｜無線電通信互動學習系統">
+<title>RADIO MISSION｜無線電通信訓練</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#07111b;--panel:#0d1a27;--panel2:#112233;--line:#20384b;
+  --text:#e8f1f7;--muted:#8fa6b8;--blue:#54b8ed;--green:#76d6ad;
+  --amber:#e6bd72;--red:#e58b86;--radius:18px;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;
+  background:
+  radial-gradient(ellipse at 80% -10%,rgba(35,111,150,.22),transparent 42%),
+  radial-gradient(ellipse at -10% 65%,rgba(27,94,83,.12),transparent 40%),var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;
+  letter-spacing:.02em;
+  padding-bottom:calc(76px + var(--safe-bottom));
+  overflow-x:clip
+}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  padding:calc(12px + var(--safe-top)) 18px 12px;
+  background:rgba(7,17,27,.88);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(84,184,237,.12)
+}
+.topbar-inner{max-width:1080px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;background:none;border:0;padding:0;text-align:left}
+.brand-mark{
+  width:38px;height:38px;border:1px solid rgba(84,184,237,.45);
+  border-radius:11px;display:grid;place-items:center;
+  color:var(--blue);background:rgba(84,184,237,.08);font-size:19px
+}
+.brand-name{font-size:14px;font-weight:800;letter-spacing:.15em;white-space:nowrap}
+.brand-sub{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.08em}
+.status{
+  display:flex;align-items:center;gap:7px;color:var(--green);
+  font-size:10px;letter-spacing:.12em;white-space:nowrap;
+  border:1px solid rgba(118,214,173,.24);
+  background:rgba(118,214,173,.07);padding:7px 9px;border-radius:99px
+}
+.dot{width:6px;height:6px;background:var(--green);border-radius:50%;box-shadow:0 0 9px var(--green)}
+main{max-width:1080px;margin:0 auto;padding:22px 16px 32px}
+.hero{
+  position:relative;overflow:hidden;border:1px solid var(--line);
+  border-radius:24px;
+  background:linear-gradient(120deg,rgba(16,42,60,.96),rgba(10,25,39,.94) 58%,rgba(10,35,38,.92));
+  padding:24px 20px;margin-bottom:18px
+}
+.hero:after{
+  content:"";position:absolute;width:210px;height:210px;
+  border:1px solid rgba(84,184,237,.12);border-radius:50%;
+  right:-62px;top:-75px;pointer-events:none;
+  box-shadow:0 0 0 22px rgba(84,184,237,.025),0 0 0 48px rgba(84,184,237,.02)
+}
+.eyebrow{font-size:10px;color:var(--blue);letter-spacing:.2em;font-weight:700}
+h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-height:1.15}
+.hero p{font-size:13px;color:#b1c3d0;line-height:1.7;margin:0;max-width:570px}
+.hero-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:22px;position:relative;z-index:1}
+.mission-code{font-size:10px;color:#7994a8;letter-spacing:.12em}
+.primary-btn,.secondary-btn,.ghost-btn,.danger-btn{
+  border:0;border-radius:12px;padding:12px 15px;min-height:44px;
+  font-size:12px;font-weight:750;letter-spacing:.04em
+}
+.primary-btn{background:linear-gradient(135deg,#65c4ef,#3d9dca);color:#06131d;box-shadow:0 7px 20px rgba(49,154,204,.18)}
+.secondary-btn{background:rgba(84,184,237,.12);border:1px solid rgba(84,184,237,.3);color:#a9ddf6}
+.ghost-btn{background:rgba(255,255,255,.04);border:1px solid var(--line);color:#c1d1dc}
+.danger-btn{background:rgba(229,139,134,.14);border:1px solid rgba(229,139,134,.45);color:var(--red)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:23px 2px 12px}
+.section-head h2{font-size:15px;margin:0;letter-spacing:.06em}
+.section-head span{font-size:10px;color:var(--muted)}
+.mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.mode-card{
+  min-height:104px;text-align:left;border:1px solid var(--line);
+  border-radius:17px;padding:15px;
+  background:linear-gradient(145deg,rgba(17,39,57,.94),rgba(11,25,38,.96));
+  transition:.18s
+}
+.mode-card:active,.menu-card:active,.stage-card:active,.stage-tile:active{transform:scale(.985)}
+.mode-card.selected{border-color:rgba(84,184,237,.75);box-shadow:inset 0 0 0 1px rgba(84,184,237,.22),0 8px 24px rgba(25,113,155,.1)}
+.mode-icon{font-size:21px;margin-bottom:9px}
+.mode-title{font-size:13px;font-weight:800}
+.mode-desc{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.5}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.menu-card{
+  position:relative;min-height:116px;text-align:left;
+  border:1px solid var(--line);border-radius:17px;
+  padding:15px;background:linear-gradient(145deg,rgba(16,35,51,.96),rgba(10,23,35,.98));
+  transition:.18s
+}
+.menu-card:last-child:nth-child(odd){grid-column:1/-1;min-height:94px}
+.menu-card .icon{font-size:22px;color:var(--blue);margin-bottom:11px}
+.menu-card strong{display:block;font-size:13px}
+.menu-card small{display:block;color:var(--muted);font-size:10px;margin-top:5px;line-height:1.45}
+.chevron{position:absolute;right:13px;top:14px;color:#58758b;font-size:17px}
+.panel{border:1px solid var(--line);border-radius:20px;background:rgba(12,27,41,.92);padding:17px;margin-top:17px}
+.progress-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:var(--muted)}
+.progress-track{height:7px;background:#1a3041;border-radius:99px;overflow:hidden;margin-top:10px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:99px;transition:width .3s}
+.stage-list{display:grid;gap:9px;margin-top:13px}
+.stage-card{
+  display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+  border:1px solid var(--line);background:rgba(17,35,51,.72);
+  border-radius:14px;padding:12px;transition:.18s
+}
+.stage-num{
+  width:35px;height:35px;flex:0 0 35px;border-radius:10px;
+  display:grid;place-items:center;background:rgba(84,184,237,.1);
+  color:var(--blue);font-size:11px;font-weight:800
+}
+.stage-copy{flex:1;min-width:0}
+.stage-copy strong{display:block;font-size:12px}
+.stage-copy small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.stage-state{font-size:9px;color:var(--muted);white-space:nowrap}
+.stage-state.done{color:var(--green)}
+.page{animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page-title{display:flex;align-items:center;gap:12px;margin:4px 0 17px}
+.back-btn{
+  width:44px;height:44px;flex:0 0 44px;border-radius:12px;
+  border:1px solid var(--line);background:#102234;color:#b9d4e4;font-size:20px
+}
+.page-title h2{font-size:19px;margin:0}
+.page-title p{font-size:10px;color:var(--muted);margin:4px 0 0}
+.info-box{padding:14px;border-radius:14px;border:1px solid rgba(84,184,237,.2);background:rgba(84,184,237,.06);color:#b8cad6;font-size:12px;line-height:1.75}
+.stage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stage-tile{border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(14,31,46,.9);text-align:left;min-height:120px;transition:.18s}
+.stage-tile .num{font-size:10px;color:var(--blue);letter-spacing:.13em}
+.stage-tile strong{display:block;font-size:13px;margin:10px 0 5px}
+.stage-tile small{font-size:10px;color:var(--muted);line-height:1.5}
+.tag{display:inline-block;font-size:9px;color:var(--green);border:1px solid rgba(118,214,173,.22);background:rgba(118,214,173,.07);padding:4px 7px;border-radius:99px;margin-top:9px}
+.tag.pending{color:var(--amber);border-color:rgba(230,189,114,.25);background:rgba(230,189,114,.07)}
+.placeholder{margin-top:14px;padding:18px;border:1px dashed #34536a;border-radius:16px;text-align:center;color:var(--muted)}
+.placeholder .big{font-size:30px;margin-bottom:8px}
+.placeholder strong{display:block;color:#dce8ef;font-size:13px;margin-bottom:6px}
+.placeholder p{font-size:11px;line-height:1.7;margin:0}
+.record-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}
+.stat{background:#102234;border:1px solid var(--line);border-radius:13px;padding:13px 8px;text-align:center}
+.stat b{display:block;font-size:20px;color:#d9edf7}
+.stat span{font-size:9px;color:var(--muted)}
+.list-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(45,69,87,.55);font-size:11px}
+.list-row:last-child{border-bottom:0}
+.bottom-nav{
+  position:fixed;z-index:25;bottom:0;left:0;right:0;
+  padding:9px 12px calc(9px + var(--safe-bottom));
+  background:rgba(7,17,27,.94);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border-top:1px solid rgba(84,184,237,.13)
+}
+.bottom-inner{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.nav-btn{border:0;background:transparent;color:#71899b;padding:7px 4px;min-height:44px;border-radius:10px;font-size:10px}
+.nav-btn span{display:block;font-size:17px;margin-bottom:3px}
+.nav-btn.active{color:var(--blue);background:rgba(84,184,237,.08)}
+.toast{
+  position:fixed;z-index:50;left:50%;
+  bottom:calc(82px + var(--safe-bottom));transform:translate(-50%,15px);
+  background:#d9edf7;color:#071522;border-radius:99px;
+  padding:10px 15px;font-size:11px;font-weight:700;max-width:calc(100vw - 32px);
+  opacity:0;pointer-events:none;transition:.22s;white-space:nowrap;box-shadow:0 8px 28px #0006
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* In-page confirm dialog (window.confirm is blocked in sandboxed frames / some webviews) */
+.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:20px;background:rgba(3,9,15,.72)}
+.modal.show{display:grid}
+.modal-box{width:min(380px,100%);border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:20px;box-shadow:0 18px 50px #000a}
+.modal-box h3{margin:0 0 8px;font-size:15px}
+.modal-box p{margin:0;font-size:12px;line-height:1.7;color:#b8cad6}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.footer{text-align:center;color:#536d80;font-size:9px;letter-spacing:.12em;padding:22px 0 4px}
+@media(min-width:700px){
+  main{padding:30px 24px 45px}
+  .hero{padding:34px 36px}
+  .menu-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .menu-card,.menu-card:last-child:nth-child(odd){grid-column:auto;min-height:145px}
+  .stage-list{grid-template-columns:1fr 1fr}
+  .bottom-nav{display:none}
+  body{padding-bottom:0}
+  .toast{bottom:28px}
+}
+@media(max-width:360px){
+  .menu-card{padding:12px}
+  .hero{padding:20px 16px}
+  .status{font-size:0;gap:0}
+  .status .dot{width:7px;height:7px}
+  .stage-grid{grid-template-columns:1fr}
+  .brand-sub{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" data-nav="home" aria-label="回到首頁">
+      <div class="brand-mark">⌁</div>
+      <div>
+        <div class="brand-name">RADIO MISSION</div>
+        <div class="brand-sub">COMMUNICATION TRAINING SYSTEM</div>
+      </div>
+    </button>
+    <div class="status"><i class="dot"></i> SYSTEM ONLINE</div>
+  </div>
+</header>
+
+<main id="app" aria-live="polite"></main>
+
+<nav class="bottom-nav" aria-label="主要導覽">
+  <div class="bottom-inner">
+    <button class="nav-btn active" data-nav="home"><span>⌂</span>首頁</button>
+    <button class="nav-btn" data-nav="courses"><span>▤</span>訓練課程</button>
+    <button class="nav-btn" data-nav="records"><span>▥</span>訓練紀錄</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box">
+    <h3 id="modal-title">重設測試紀錄</h3>
+    <p>確定清除這台裝置上的 RADIO MISSION 測試紀錄？此動作無法復原。</p>
+    <div class="modal-actions">
+      <button class="ghost-btn" data-action="modal-cancel">取消</button>
+      <button class="danger-btn" data-action="modal-confirm">確定清除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "radioMissionState";
+  const stages = [
+    {id:1,title:"裝備認識",desc:"認識設備外觀、部件名稱與基本用途。",icon:"▦"},
+    {id:2,title:"基本操作",desc:"透過虛擬面板理解各項控制元件。",icon:"⌁"},
+    {id:3,title:"通信設定",desc:"使用虛構資料練習欄位輸入與核對。",icon:"▤"},
+    {id:4,title:"故障排除",desc:"觀察模擬線索，練習系統化診斷。",icon:"⌕"}
+  ];
+  const TOTAL = stages.length;
+  const menuItems = [
+    {id:"courses",icon:"▤",title:"訓練課程",desc:"進入四階段核心訓練"},
+    {id:"database",icon:"▦",title:"裝備資料庫",desc:"查閱裝備與部件資訊"},
+    {id:"simulator",icon:"⌁",title:"模擬操作",desc:"進入互動操作練習"},
+    {id:"diagnosis",icon:"⌕",title:"故障診斷",desc:"進入模擬診斷練習"},
+    {id:"records",icon:"▥",title:"訓練紀錄",desc:"查看進度與學習成果"}
+  ];
+  const validPages = new Set(["home",...menuItems.map(m => m.id),...stages.map(s => "stage-"+s.id)]);
+  const defaultState = () => ({mode:"learn",completed:[],attempts:0,bestScore:0,lastVisit:null});
+
+  // Load and sanitize saved state so a corrupted / old-format value cannot crash render()
+  function loadState() {
+    const s = defaultState();
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      if (raw && typeof raw === "object") {
+        if (raw.mode === "learn" || raw.mode === "challenge") s.mode = raw.mode;
+        if (Array.isArray(raw.completed)) {
+          s.completed = [...new Set(raw.completed.map(Number))].filter(id => stages.some(st => st.id === id));
+        }
+        if (Number.isFinite(raw.attempts) && raw.attempts >= 0) s.attempts = Math.floor(raw.attempts);
+        if (Number.isFinite(raw.bestScore)) s.bestScore = Math.max(0, Math.min(100, raw.bestScore));
+        if (typeof raw.lastVisit === "string") s.lastVisit = raw.lastVisit;
+      }
+    } catch (e) {}
+    return s;
+  }
+
+  let state = loadState();
+  let currentPage = "home";
+  const app = document.getElementById("app");
+  const toastEl = document.getElementById("toast");
+  const modal = document.getElementById("modal");
+  let toastTimer = null;
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer); // fix: rapid toasts no longer disappear early
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1900);
+  }
+
+  const isDone = id => state.completed.includes(id);
+  const pct = () => Math.round(state.completed.length / TOTAL * 100);
+
+  function setPage(page, fromHash) {
+    currentPage = validPages.has(page) ? page : "home";
+    if (!fromHash) {
+      try { history.pushState(null, "", currentPage === "home" ? location.pathname + location.search : "#" + currentPage); } catch (e) {}
+    }
+    render();
+    window.scrollTo({top:0});
+  }
+
+  function parentOf(page) {
+    return page.startsWith("stage-") ? "courses" : "home";
+  }
+
+  function pageHeader(title, sub) {
+    return `
+      <div class="page-title">
+        <button class="back-btn" data-action="back" aria-label="返回">‹</button>
+        <div><h2>${title}</h2><p>${sub}</p></div>
+      </div>`;
+  }
+
+  function progressBlock(label, right) {
+    return `
+      <div class="progress-row">
+        <strong style="color:var(--text)">${label}</strong><span>${right}</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct()}">
+        <div class="progress-fill" style="width:${pct()}%"></div>
+      </div>`;
+  }
+
+  function home() {
+    return `
+      <div class="page">
+        <section class="hero">
+          <div class="eyebrow">MISSION-BASED LEARNING / 01</div>
+          <h1>READY FOR<br>YOUR MISSION?</h1>
+          <p>透過互動任務認識無線電通信。從基礎知識到情境練習，逐步建立理解與操作能力。</p>
+          <div class="hero-bottom">
+            <span class="mission-code">TRAINING MODULE · RM-001</span>
+            <button class="primary-btn" data-action="start">進入訓練　→</button>
+          </div>
+        </section>
+
+        <div class="section-head"><h2>選擇訓練模式</h2><span>SELECT MODE</span></div>
+        <div class="mode-grid">
+          <button class="mode-card ${state.mode==="learn"?"selected":""}" data-mode="learn" aria-pressed="${state.mode==="learn"}">
+            <div class="mode-icon">◈</div>
+            <div class="mode-title">教學模式</div>
+            <div class="mode-desc">循序引導、操作提示與即時解析，適合初次學習。</div>
+          </button>
+          <button class="mode-card ${state.mode==="challenge"?"selected":""}" data-mode="challenge" aria-pressed="${state.mode==="challenge"}">
+            <div class="mode-icon">◎</div>
+            <div class="mode-title">自由挑戰</div>
+            <div class="mode-desc">減少提示、獨立完成任務，檢視目前熟悉程度。</div>
+          </button>
+        </div>
+
+        <div class="section-head"><h2>任務控制台</h2><span>MISSION CONTROL</span></div>
+        <div class="menu-grid">
+          ${menuItems.map(item => `
+            <button class="menu-card" data-page="${item.id}">
+              <span class="chevron">›</span>
+              <div class="icon">${item.icon}</div>
+              <strong>${item.title}</strong>
+              <small>${item.desc}</small>
+            </button>`).join("")}
+        </div>
+
+        <section class="panel">
+          ${progressBlock("訓練進度", `${state.completed.length} / ${TOTAL} 階段完成`)}
+          <div class="stage-list">
+            ${stages.map(s => `
+              <button class="stage-card" data-stage="${s.id}">
+                <span class="stage-num">0${s.id}</span>
+                <span class="stage-copy"><strong>${s.title}</strong><small>${s.desc}</small></span>
+                <span class="stage-state ${isDone(s.id)?"done":""}">${isDone(s.id)?"✓ 已完成":"待訓練"}　›</span>
+              </button>`).join("")}
+          </div>
+        </section>
+        <div class="footer">RADIO MISSION · LEARN BY DOING</div>
+      </div>`;
+  }
+
+  function courses() {
+    return `
+      <div class="page">
+        ${pageHeader("訓練課程","TRAINING COURSES")}
+        <div class="info-box">
+          請選擇要進行的訓練階段。目前為 Milestone 01 基礎架構版本；
+          各階段互動內容將在後續里程碑逐步實作。
+          四階段名稱與內容可依既有 Demo 0.1 及核准教材校準。
+        </div>
+        <div class="section-head"><h2>核心訓練階段</h2><span>${TOTAL} MODULES</span></div>
+        <div class="stage-grid">
+          ${stages.map(s => `
+            <button class="stage-tile" data-stage="${s.id}">
+              <div class="num">STAGE 0${s.id}</div>
+              <strong>${s.title}</strong>
+              <small>${s.desc}</small>
+              <span class="tag ${isDone(s.id)?"":"pending"}">${isDone(s.id)?"已完成":"準備進入"}</span>
+            </button>`).join("")}
+        </div>
+        <div class="panel">${progressBlock("整體完成度", pct()+"%")}</div>
+      </div>`;
+  }
+
+  function stagePage(id) {
+    const s = stages.find(x => x.id === id);
+    if (!s) return home();
+    const mode = state.mode==="learn" ? "教學模式" : "自由挑戰";
+    const next = stages.find(x => x.id === id + 1);
+    return `
+      <div class="page">
+        ${pageHeader(`STAGE 0${s.id}｜${s.title}`, mode)}
+        <div class="info-box">
+          <b>任務簡介</b><br>${s.desc}<br><br>
+          目前為基礎架構預覽頁。此處已建立階段導覽與模式識別，
+          實際教學素材、操作流程及評分規則將依既有 Demo 0.1 與教官審核教材接入。
+        </div>
+        <div class="placeholder">
+          <div class="big">${s.icon}</div>
+          <strong>${s.title}模組準備中</strong>
+          <p>Milestone 01 已完成頁面入口與基本導覽。<br>下一階段將在這裡加入真正可操作的訓練玩法。</p>
+          <button class="secondary-btn" style="margin-top:15px" data-action="preview-complete" data-id="${s.id}">
+            ${isDone(s.id) ? "再次以測試方式完成" : "以測試方式標記完成"}
+          </button>
+        </div>
+        <div class="panel">
+          <div class="progress-row"><strong style="color:var(--text)">目前模式</strong><span>${mode}</span></div>
+          <div class="list-row"><span>階段</span><b>0${s.id} / 0${TOTAL}</b></div>
+          <div class="list-row"><span>完成狀態</span><b style="color:${isDone(s.id)?"var(--green)":"var(--muted)"}">${isDone(s.id)?"已完成":"尚未完成"}</b></div>
+        </div>
+        ${next ? `<button class="ghost-btn" style="width:100%;margin-top:13px" data-stage="${next.id}">下一階段：STAGE 0${next.id}｜${next.title} →</button>` : ""}
+      </div>`;
+  }
+
+  function records() {
+    const last = state.lastVisit ? new Date(state.lastVisit) : null;
+    const lastText = last && !isNaN(last) ? last.toLocaleString("zh-TW", {hour12:false}) : "—";
+    return `
+      <div class="page">
+        ${pageHeader("訓練紀錄","TRAINING RECORD")}
+        <div class="info-box">紀錄目前儲存在這台裝置的瀏覽器中。此版本不會上傳個人資料，也尚未建立帳號或雲端同步。</div>
+        <div class="record-grid">
+          <div class="stat"><b>${state.completed.length}/${TOTAL}</b><span>完成階段</span></div>
+          <div class="stat"><b>${state.attempts}</b><span>測試完成次數</span></div>
+          <div class="stat"><b>${state.bestScore}</b><span>目前紀錄分數</span></div>
+        </div>
+        <section class="panel">
+          ${progressBlock("階段完成狀態", pct()+"%")}
+          ${stages.map(s => `
+            <div class="list-row">
+              <span>STAGE 0${s.id}｜${s.title}</span>
+              <b style="color:${isDone(s.id)?"var(--green)":"var(--muted)"}">${isDone(s.id)?"已完成":"未完成"}</b>
+            </div>`).join("")}
+          <div class="list-row"><span>最近一次紀錄</span><b>${lastText}</b></div>
+        </section>
+        <button class="ghost-btn" style="width:100%;margin-top:13px" data-action="reset">重設本機測試紀錄</button>
+      </div>`;
+  }
+
+  function utilityPage(id) {
+    const item = menuItems.find(x => x.id === id);
+    const title = item ? item.title : "功能";
+    const descriptions = {
+      database:"此區將整理經審核的裝備圖片、部件名稱與用途說明，供玩家查閱。",
+      simulator:"此區將提供安全的虛擬操作面板，互動項目依核准教材設計。",
+      diagnosis:"此區將提供虛構故障案例、線索檢視與診斷練習。"
+    };
+    return `
+      <div class="page">
+        ${pageHeader(title,"TRAINING TOOLS")}
+        <div class="info-box">${descriptions[id]||"此功能將於後續版本加入。"}</div>
+        <div class="placeholder">
+          <div class="big">${item?item.icon:"◈"}</div>
+          <strong>${title}模組已建立入口</strong>
+          <p>本次里程碑先完成導覽架構。後續將依各模組的教學目標加入互動內容。</p>
+        </div>
+        <button class="secondary-btn" style="width:100%;margin-top:14px" data-page="courses">查看四階段訓練 →</button>
+      </div>`;
+  }
+
+  function render() {
+    if (currentPage === "home") app.innerHTML = home();
+    else if (currentPage === "courses") app.innerHTML = courses();
+    else if (currentPage === "records") app.innerHTML = records();
+    else if (currentPage.startsWith("stage-")) app.innerHTML = stagePage(Number(currentPage.split("-")[1]));
+    else app.innerHTML = utilityPage(currentPage);
+
+    const navKey = currentPage.startsWith("stage-") ? "courses" : currentPage;
+    document.querySelectorAll(".nav-btn").forEach(b => {
+      const on = b.dataset.nav === navKey;
+      b.classList.toggle("active", on);
+      if (on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+    });
+  }
+
+  function openModal() {
+    modal.classList.add("show");
+    modal.querySelector("[data-action=modal-cancel]").focus();
+  }
+  function closeModal() { modal.classList.remove("show"); }
+
+  // FIX: listen on document, not #app — the bottom nav, brand and modal live outside #app,
+  // so in the original code the bottom navigation buttons did nothing.
+  document.addEventListener("click", e => {
+    const t = e.target;
+    if (!(t instanceof Element)) return;
+
+    if (t === modal) { closeModal(); return; }
+
+    const mode = t.closest("[data-mode]");
+    if (mode) {
+      if (state.mode !== mode.dataset.mode) {
+        state.mode = mode.dataset.mode;
+        save(); render();
+        toast(state.mode==="learn" ? "已切換至教學模式" : "已切換至自由挑戰");
+      }
+      return;
+    }
+    const page = t.closest("[data-page]");
+    if (page) { setPage(page.dataset.page); return; }
+
+    const stage = t.closest("[data-stage]");
+    if (stage) { setPage("stage-" + stage.dataset.stage); return; }
+
+    const nav = t.closest("[data-nav]");
+    if (nav) { setPage(nav.dataset.nav); return; }
+
+    const action = t.closest("[data-action]");
+    if (!action) return;
+
+    switch (action.dataset.action) {
+      case "back": setPage(parentOf(currentPage)); break;
+      case "start": setPage("courses"); break;
+      case "preview-complete": {
+        const id = Number(action.dataset.id);
+        if (!isDone(id)) state.completed.push(id);
+        state.completed.sort((a,b) => a - b);
+        state.attempts++;
+        state.bestScore = Math.max(state.bestScore, Math.max(0, 100 - state.attempts * 3));
+        state.lastVisit = new Date().toISOString();
+        save(); render();
+        toast(state.completed.length === TOTAL ? "四階段全部完成！" : "測試紀錄已更新");
+        break;
+      }
+      // FIX: window.confirm() is blocked in sandboxed iframes and some in-app browsers,
+      // which made the reset button silently do nothing. Use an in-page dialog instead.
+      case "reset": openModal(); break;
+      case "modal-cancel": closeModal(); break;
+      case "modal-confirm":
+        state = defaultState();
+        save(); closeModal(); render();
+        toast("本機測試紀錄已重設");
+        break;
+    }
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && modal.classList.contains("show")) closeModal();
+  });
+
+  // Browser / phone back button now moves between pages instead of leaving the app
+  function fromHash() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    setPage(validPages.has(h) ? h : "home", true);
+  }
+  window.addEventListener("popstate", fromHash);
+  window.addEventListener("hashchange", fromHash);
+
+  fromHash();
+})();
+</script>
+</body>
+</html>
