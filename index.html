@@ -1294,6 +1294,7 @@ function timerReset() {
 
 // 重新開始一輪（同一模式），計時與成績單都歸零
 function restartRun() {
+  uploadUnfinished(false);
   runId = Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36);
   startReport();
   timerReset();
@@ -1415,7 +1416,7 @@ function feedbackPanel() {
     btn.disabled = true;
     btn.textContent = "送出中…";
 
-    let sentOnline = false;
+    let sentOnline = uploadFeedback(text);
 
     if (logDoc) {
       try {
@@ -1443,6 +1444,113 @@ function feedbackPanel() {
 
   return panel;
 
+}
+
+
+// =================================
+// 上傳到 Google 試算表（每輪結束上傳一次）
+// SHEET_URL：Google Apps Script「網頁應用程式」的部署網址
+// 中途離開時會先上傳「未完成」版本；同一輪之後再上傳會覆蓋，不會重複
+// =================================
+
+const SHEET_URL = "";
+
+function sendToSheet(payload, beacon = false) {
+
+  if (!SHEET_URL) return false;
+
+  const body = JSON.stringify(payload);
+
+  try {
+    if (beacon && navigator.sendBeacon) {
+      return navigator.sendBeacon(SHEET_URL, new Blob([body], { type: "text/plain;charset=utf-8" }));
+    }
+    fetch(SHEET_URL, {
+      method: "POST",
+      mode: "no-cors",
+      keepalive: body.length < 60000,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body
+    }).catch(() => {});
+    return true;
+  } catch (e) {
+    return false;
+  }
+
+}
+
+function runPayload(completed) {
+
+  const s = summarize();
+  const ms = runId ? timerNow() : (report.elapsedMs || 0);
+
+  return {
+    type: "run",
+    runId: report.runId,
+    name: report.name || playerName,
+    mode: MODE_NAMES[runId ? mode : report.mode] || "",
+    completed,
+    startedAt: report.startedAt,
+    finishedAt: new Date().toISOString(),
+    elapsedMs: ms,
+    elapsed: fmtDuration(ms),
+    total: s.total,
+    right: s.right,
+    wrong: s.wrong,
+    rate: s.rate,
+    verdict: completed && runId && mode === "full" ? timeVerdict(ms) : "",
+    entries: report.entries.map(e => ({
+      mission: e.mission,
+      scenario: sceneName(e),
+      caseText: e.caseText,
+      choice: e.choice,
+      result: e.result,
+      at: e.at
+    }))
+  };
+
+}
+
+// completed：這一輪是否走到結束畫面；beacon：頁面即將關閉時用
+function uploadRun(completed, beacon = false) {
+
+  if (!report || !report.entries.length) return;
+
+  // 已經上傳過完成版本，就不再用「未完成」覆蓋
+  if (!completed && report.final) return;
+
+  if (sendToSheet(runPayload(completed), beacon) && completed) {
+    report.final = true;
+    saveReport();
+  }
+
+}
+
+function uploadFeedback(text) {
+  return sendToSheet({
+    type: "feedback",
+    runId: report?.runId || runId,
+    name: playerName,
+    mode: MODE_NAMES[mode] || "",
+    text,
+    at: new Date().toISOString()
+  });
+}
+
+// 中途切走或關閉頁面：先上傳目前進度
+function uploadUnfinished(beacon) {
+  if (runId && report && !report.final) uploadRun(false, beacon);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") uploadUnfinished(true);
+});
+
+window.addEventListener("pagehide", () => uploadUnfinished(true));
+
+// 上次沒上傳到的那一輪（例如網頁被系統關掉），打開時補傳
+if (report && !report.final && report.entries.length) {
+  setTimeout(() => uploadRun(false), 1500);
 }
 
 
@@ -5383,6 +5491,8 @@ function renderTfcComplete() {
 
   game.append(panel, next, again, reportButton(), home);
 
+  if (mode === "tfc") uploadRun(true);
+
   successSound();
 
 }
@@ -5632,6 +5742,8 @@ function renderFinale() {
 
   game.append(panel, feedbackPanel(), reportButton("action secondary reveal d1"), home);
 
+  uploadRun(true);
+
   successSound();
   setTimeout(() => tone(1046,.2), 260);
 
@@ -5709,6 +5821,7 @@ function renderTfcMenu() {
 function renderHome() {
 
   timerPause();
+  uploadUnfinished(false);
   runId = "";
   timerRender();
 
@@ -5887,7 +6000,11 @@ function renderCufDone() {
   const next = document.createElement("button");
   next.className = "action secondary reveal d1";
   next.textContent = "▶ 接著挑戰戰術區照護";
-  next.addEventListener("click", () => { mode = "full"; renderStage5(); });
+  next.addEventListener("click", () => {
+    mode = "full";
+    if (report) { report.mode = "full"; saveReport(); }
+    renderStage5();
+  });
 
   const home = document.createElement("button");
   home.className = "action secondary reveal d2";
@@ -5895,6 +6012,8 @@ function renderCufDone() {
   home.addEventListener("click", renderHome);
 
   game.append(panel, again, next, reportButton(), home);
+
+  if (mode === "cuf") uploadRun(true);
 
 }
 
