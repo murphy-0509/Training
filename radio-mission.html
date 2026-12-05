@@ -192,7 +192,7 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
 @media(max-width:360px){
   .menu-card{padding:12px}
   .hero{padding:20px 16px}
-  .status{font-size:0;gap:0}
+  .status{padding:6px 8px;letter-spacing:0}
   .status .dot{width:7px;height:7px}
   .stage-grid{grid-template-columns:1fr}
   .brand-sub{display:none}
@@ -201,6 +201,121 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
   html{scroll-behavior:auto}
   *,*:before,*:after{animation:none!important;transition:none!important}
 }
+/* ---------- Stage game UI ---------- */
+.wallet b{color:#e8f1f7;font-weight:800}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border:1px solid var(--line);border-radius:13px;background:#0b1824;margin-bottom:14px}
+.mode-switch button{border:0;border-radius:10px;background:transparent;color:var(--muted);min-height:40px;font-size:12px;font-weight:700}
+.mode-switch button.on{background:rgba(84,184,237,.16);color:#bfe6fa}
+.steps{display:flex;gap:6px;margin:0 0 12px}
+.steps i{flex:1;height:5px;border-radius:9px;background:#1a3041}
+.steps i.on{background:var(--blue)}.steps i.done{background:var(--green)}
+.act-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.act-head h3{margin:0;font-size:16px;letter-spacing:.04em}
+.act-head p{margin:5px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+.act-step{font-size:10px;color:var(--blue);letter-spacing:.12em;white-space:nowrap;margin-top:3px}
+.hud{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:12px}
+.hud b{color:var(--text)}
+.hud .hint-btn{margin-left:auto;min-height:36px;padding:7px 12px;font-size:12px}
+.photo{position:relative;overflow:hidden;width:100%;border-radius:16px;border:1px solid var(--line);background:#0b1620}
+.photo img{position:absolute;height:auto;max-width:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
+.spot{
+  position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;padding:0;border-radius:50%;
+  border:2px solid #fff;background:rgba(84,184,237,.92);color:#04121c;font-size:12px;font-weight:800;
+  display:grid;place-items:center;box-shadow:0 0 0 3px rgba(4,12,20,.55),0 3px 10px #0008;transition:background .15s
+}
+.spot::before{content:"";position:absolute;inset:-9px;border-radius:50%}
+.spot.seen{background:rgba(118,214,173,.92)}
+.spot.sel{background:var(--amber);transform:translate(-50%,-50%) scale(1.15)}
+.spot.ok{background:var(--green);border-color:#d8fff0}
+.spot.port{background:rgba(255,255,255,.18);color:#fff;border-style:dashed}
+.armed .spot[data-drop]:not(.ok),.armed .drop-zone{animation:pulse 1.2s ease-in-out infinite}
+.over{outline:3px solid var(--amber)!important;outline-offset:2px}
+.bad{animation:shake .38s ease}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(230,189,114,.35),0 3px 10px #0008}}
+@keyframes shake{20%,60%{translate:-5px 0}40%,80%{translate:5px 0}}
+.view-seg{display:flex;gap:6px;margin-bottom:10px}
+.view-seg button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#0f2131;color:var(--muted);font-size:12px}
+.view-seg button.on{border-color:rgba(84,184,237,.6);color:#bfe6fa;background:rgba(84,184,237,.1)}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding:12px;border:1px dashed #34536a;border-radius:14px;min-height:64px;align-items:flex-start}
+.tray:empty::after{content:"全部完成";color:var(--muted);font-size:12px;margin:auto}
+.tray-label{font-size:10px;color:var(--muted);letter-spacing:.12em;margin:14px 2px -4px}
+.chip{
+  touch-action:none;user-select:none;-webkit-user-select:none;display:inline-flex;align-items:center;gap:8px;
+  min-height:44px;padding:8px 12px;border-radius:11px;border:1px solid rgba(84,184,237,.38);
+  background:#132a3d;color:#e3f2fb;font-size:13px;font-weight:650;text-align:left
+}
+.chip.picked{border-color:var(--amber);background:#2b2616;color:#f5dfae}
+.chip.dragging{opacity:.3}
+.chip svg,.mini svg{width:28px;height:28px;flex:0 0 28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ghost{position:fixed;left:0;top:0;z-index:70;pointer-events:none;margin:0;opacity:.95;box-shadow:0 12px 30px #000b}
+.guide{margin-top:10px;font-size:12px;color:#f0d59b;line-height:1.6}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.75}
+.fb.ok{border:1px solid rgba(118,214,173,.35);background:rgba(118,214,173,.08);color:#cdeee0}
+.fb.no{border:1px solid rgba(229,139,134,.45);background:rgba(229,139,134,.09);color:#f5d2cf}
+.fb b{color:#fff}
+.card-info{margin-top:12px;padding:14px;border-radius:14px;border:1px solid var(--line);background:#0f2131;font-size:13px;line-height:1.75;color:#c4d5e1}
+.card-info strong{display:block;font-size:15px;color:#fff;margin-bottom:4px}
+.card-info small{display:block;color:var(--muted);font-size:12px;margin-top:6px}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.lg{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid var(--line);background:#102234;border-radius:11px;padding:8px 10px;text-align:left;font-size:13px}
+.lg i{font-style:normal;width:24px;height:24px;flex:0 0 24px;border-radius:50%;display:grid;place-items:center;background:rgba(84,184,237,.9);color:#04121c;font-size:11px;font-weight:800}
+.lg.sel{border-color:var(--amber);background:#2b2616}
+.lg.static{cursor:default}
+.match{display:grid;gap:8px;margin-top:4px}
+.match-row{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,1fr);gap:10px;align-items:center}
+.match-row>span{font-size:13px;font-weight:700}
+.slot{min-height:46px;border:1.5px dashed #3a5a72;border-radius:11px;padding:8px 11px;font-size:12px;color:var(--muted);display:flex;align-items:center;text-align:left;background:transparent;width:100%}
+.slot.ok{border-style:solid;border-color:rgba(118,214,173,.55);background:rgba(118,214,173,.07);color:#d4f3e6}
+.zones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.drop-zone{min-height:132px;border:1.5px dashed #3a5a72;border-radius:14px;padding:10px;text-align:left;background:rgba(10,24,36,.6);display:flex;flex-direction:column;gap:8px}
+.drop-zone strong{font-size:13px}
+.drop-zone small{font-size:11px;color:var(--muted)}
+.drop-zone.keep{border-color:rgba(118,214,173,.45)}
+.drop-zone.bin{border-color:rgba(229,139,134,.5)}
+.mini-row{display:flex;flex-wrap:wrap;gap:6px}
+.mini{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:4px 7px;border-radius:8px;background:#132a3d;color:#cfe3ef}
+.mini svg{width:18px;height:18px;flex-basis:18px}
+.tf{padding:18px;border-radius:16px;border:1px solid var(--line);background:#0f2131}
+.tf p{margin:0;font-size:15px;line-height:1.75}
+.tf-count{font-size:11px;color:var(--muted);margin-bottom:8px}
+.tf-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.tf-btns button{min-height:52px;border-radius:12px;font-size:15px;font-weight:800;border:1px solid}
+.tf-true{background:rgba(118,214,173,.1);border-color:rgba(118,214,173,.45)!important;color:var(--green)}
+.tf-false{background:rgba(229,139,134,.1);border-color:rgba(229,139,134,.45)!important;color:var(--red)}
+.tf-btns button[disabled]{opacity:.45;cursor:default}
+.next-row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.next-row .primary-btn{min-width:140px}
+.result{text-align:center;padding:24px 16px}
+.result .big{font-size:52px;font-weight:800;line-height:1;margin:8px 0}
+.result .stars{font-size:26px;letter-spacing:.2em;color:var(--amber)}
+.result .stars .off{color:#2c4558}
+.result p{font-size:13px;color:#b8cad6;line-height:1.7;margin:10px 0 0}
+.reward{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.reward span{font-size:12px;padding:7px 11px;border-radius:99px;border:1px solid rgba(230,189,114,.4);background:rgba(230,189,114,.09);color:#f0d59b}
+.verify{margin-top:12px;font-size:11px;color:#7f97a9;line-height:1.6}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.badge{border:1px solid var(--line);border-radius:13px;padding:12px;background:#0f2131;opacity:.45}
+.badge.got{opacity:1;border-color:rgba(230,189,114,.45);background:rgba(230,189,114,.07)}
+.badge strong{display:block;font-size:13px}
+.badge small{font-size:11px;color:var(--muted)}
+.duty{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.duty-days{display:flex;gap:6px}
+.duty-days i{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:10px;color:var(--muted)}
+.duty-days i.on{background:rgba(118,214,173,.15);border-color:rgba(118,214,173,.5);color:var(--green)}
+.duty-days i.gift{border-color:rgba(230,189,114,.55);color:var(--amber)}
+@media(min-width:700px){
+  .legend{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .badges{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .spot{width:32px;height:32px;font-size:13px}
+}
+@media(max-width:380px){
+  .zones{grid-template-columns:1fr}
+  .drop-zone{min-height:96px}
+  .match-row{grid-template-columns:minmax(0,5.5em) minmax(0,1fr)}
+}
+#app.still .page{animation:none}
+.hint-btn[disabled]{opacity:.4;cursor:default}
+.armed .slot[data-drop]{animation:pulse 1.2s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -213,7 +328,7 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
         <div class="brand-sub">COMMUNICATION TRAINING SYSTEM</div>
       </div>
     </button>
-    <div class="status"><i class="dot"></i> SYSTEM ONLINE</div>
+    <div class="status wallet" aria-label="功勳值與提示券"><i class="dot"></i><span>功勳 <b id="w-merit">0</b> · 提示券 <b id="w-tok">1</b></span></div>
   </div>
 </header>
 
@@ -242,6 +357,84 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
 
 <script>
 (() => {
+  /* =====================================================================
+     教材資料區（請教官依核准教材核對／修改此區即可，程式其他部分不必動）
+     部件名稱與用途依照片面板上的中文標示整理；x,y 為照片（1024×693）上的像素座標。
+     ===================================================================== */
+  const IMG = "img/rt-2000c.jpg";
+  const IMG_W = 1024, IMG_H = 693;
+  const VIEWS = {
+    full:  {x:0,   y:0,   w:1024, h:693, name:"整套裝備"},
+    panel: {x:380, y:255, w:480,  h:200, name:"前面板特寫"}
+  };
+  const P = {
+    main:    {name:"主機",       view:"full",  x:770, y:232, use:"無線電收發主體，所有接頭與控制元件都集中在前面板。面板銘牌標示「RT-2000C 無線電機」。", where:"畫面中央的綠色箱體"},
+    ant:     {name:"天線",       view:"full",  x:252, y:150, use:"發射與接收無線電波。圖中為可彎曲的鵝頸式鞭狀天線。", where:"主機左上方向上延伸的長桿"},
+    handset: {name:"手持話筒",   view:"full",  x:720, y:560, use:"收聽與發話：按住送話鍵說話，放開即可收聽。以捲曲線連接主機。", where:"桌面右下、連著捲曲線的黑色話筒"},
+    cap:     {name:"防塵蓋",     view:"full",  x:408, y:492, use:"接頭未使用時蓋上，防止灰塵與濕氣進入；以小鍊條繫在主機上避免遺失。", where:"面板左下方、以鍊條垂掛的黑色小蓋"},
+    antport: {name:"天線接頭",   view:"panel", x:440, y:292, use:"連接天線的接頭（面板標示「天線」）。", where:"面板最左上角、接著天線的金屬接頭"},
+    audio:   {name:"語音接頭",   view:"panel", x:445, y:378, use:"連接手持話筒的接頭（面板標示「語音」）。", where:"面板左側下方、接著捲曲線的接頭"},
+    vol:     {name:"音量鈕",     view:"panel", x:503, y:291, use:"調整收聽聲音大小，不會改變發射功率。", where:"面板左上、「音量」字樣旁的旋鈕"},
+    mode:    {name:"模式開關",   view:"panel", x:486, y:338, use:"切換通信模式（面板標示含「定明」「定密」等檔位）。", where:"面板左側中段、「模式」字樣附近的旋鈕"},
+    power:   {name:"功率開關",   view:"panel", x:500, y:394, use:"選擇發射功率檔位（面板標示：關、低、中、高、50瓦）。", where:"面板左下、「功率」字樣上方的旋鈕"},
+    display: {name:"顯示幕",     view:"panel", x:620, y:299, use:"顯示頻道、設定與狀態資訊，操作時用來核對。", where:"面板中央上方的長方形螢幕"},
+    keypad:  {name:"操作鍵盤",   view:"panel", x:612, y:386, use:"輸入數字與功能指令（如 FREQ、LOCK、ENT 等按鍵）。", where:"顯示幕正下方的 4×4 按鍵區"},
+    gps:     {name:"GPS 接頭",   view:"panel", x:725, y:310, use:"面板標示「GPS」的接頭，用於 GPS 相關連接，不是接天線或話筒用的。", where:"面板右上、「GPS」字樣下方的金色接頭"},
+    relay:   {name:"中繼／數據接頭", view:"panel", x:778, y:324, use:"面板標示「中繼/數據」的接頭，供中繼或數據連接使用，平時蓋上保護蓋。", where:"面板右上角、有圓形保護蓋的大接頭"},
+    channel: {name:"頻道選擇鈕", view:"panel", x:721, y:362, use:"切換預設頻道（旋鈕周圍標有數字檔位）。", where:"面板右側中段、周圍有數字的旋鈕"},
+    func:    {name:"功能開關",   view:"panel", x:731, y:418, use:"切換工作功能（面板標示含「靜音」「關」等檔位）。", where:"面板右下、「功能」字樣上方的旋鈕"}
+  };
+  // 配件與功能配對
+  const FUNC = {
+    ant:"發射與接收無線電波", handset:"按住送話鍵發話、放開收聽", cap:"保護未使用的接頭",
+    display:"顯示頻道、設定與狀態", power:"選擇發射功率檔位", vol:"調整收聽聲音大小",
+    keypad:"輸入數字與功能指令"
+  };
+  const DECOY_FUNC = "提供夜間照明";  // 自由挑戰：沒有對應部件的干擾選項
+  // 異物排除（自由挑戰）：belongs=true 為本套裝備
+  const ITEMS = [
+    {id:"i-main",   name:"主機",           icon:"main",    belongs:true},
+    {id:"i-hand",   name:"手持話筒",       icon:"handset", belongs:true},
+    {id:"i-ant",    name:"鵝頸鞭狀天線",   icon:"antenna", belongs:true},
+    {id:"i-cap",    name:"接頭防塵蓋",     icon:"cap",     belongs:true},
+    {id:"i-batt",   name:"主機電池",       icon:"battery", belongs:true},
+    {id:"i-frame",  name:"背負架",         icon:"frame",   belongs:true},
+    {id:"i-walkie", name:"民用對講機",     icon:"walkie",  belongs:false},
+    {id:"i-phone",  name:"智慧型手機",     icon:"phone",   belongs:false},
+    {id:"i-buds",   name:"藍牙耳機",       icon:"buds",    belongs:false},
+    {id:"i-usb",    name:"USB 隨身碟",     icon:"usb",     belongs:false},
+    {id:"i-cord",   name:"家用延長線",     icon:"cord",    belongs:false},
+    {id:"i-wifi",   name:"Wi-Fi 分享器天線", icon:"wifi",  belongs:false}
+  ];
+  // 真假辨別（教學模式）
+  const TF = [
+    {q:"手持話筒以捲曲線連接到面板上標示「語音」的接頭。", a:true,  why:"話筒接在面板左側下方的「語音」接頭；天線則接在最左上角的「天線」接頭。"},
+    {q:"天線應該接在面板右上方的 GPS 接頭。", a:false, why:"GPS 接頭用於 GPS 相關連接。天線要接在面板最左上角、標示「天線」的接頭。"},
+    {q:"功率開關的檔位標示有：關、低、中、高、50瓦。", a:true,  why:"面板左下「功率」旋鈕旁即印有這些檔位，用來選擇發射功率。"},
+    {q:"音量鈕轉大，發射功率也會跟著變大。", a:false, why:"音量鈕只調整「收聽」的聲音大小；發射功率由「功率」開關切換。"},
+    {q:"防塵蓋只是裝飾，遺失了也不影響裝備。", a:false, why:"防塵蓋保護未使用的接頭，避免灰塵、濕氣進入造成接觸不良，所以用鍊條繫在主機上。"},
+    {q:"顯示幕可以用來核對目前的頻道與設定狀態。", a:true,  why:"操作時先看顯示幕確認設定，再進行通信，是避免設錯的好習慣。"}
+  ];
+  const LABEL_LEARN = ["antport","audio","vol","power","display","keypad","gps","channel"];
+  const LABEL_CHAL  = ["antport","audio","vol","mode","power","display","keypad","gps","relay","channel","func"];
+  const DEBUG_IDS   = ["antport","audio","vol","power","display","keypad","gps","channel"];
+  const MATCH_LEARN = ["ant","handset","cap","display","power","vol"];
+  const MATCH_CHAL  = ["ant","handset","cap","display","power","vol","keypad"];
+  const ASSEMBLE    = {ant:"antport", handset:"audio"};
+  const ASSEMBLE_PORTS = ["antport","audio","gps","relay"];
+
+  // 獎勵規則
+  const REWARD = {daily:10, streakEvery:3, learnFirst:30, learnRepeat:10, challengeMax:20, hintCost:1, startTokens:1};
+  const BADGES = [
+    {id:"first-learn", name:"初識裝備",     desc:"完成 STAGE 01 教學模式"},
+    {id:"first-chal",  name:"獨立作業",     desc:"完成 STAGE 01 自由挑戰"},
+    {id:"clean",       name:"零失誤除錯",   desc:"自由挑戰零錯誤、未用提示通關"},
+    {id:"streak3",     name:"連續值勤 3 日", desc:"連續登入 3 天"},
+    {id:"merit100",    name:"功勳 100",     desc:"累積功勳值達 100"},
+    {id:"all4",        name:"四階段結訓",   desc:"完成全部四個階段"}
+  ];
+
+  /* ===================================================================== */
   const STORAGE_KEY = "radioMissionState";
   const stages = [
     {id:1,title:"裝備認識",desc:"認識設備外觀、部件名稱與基本用途。",icon:"▦"},
@@ -258,21 +451,33 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
     {id:"records",icon:"▥",title:"訓練紀錄",desc:"查看進度與學習成果"}
   ];
   const validPages = new Set(["home",...menuItems.map(m => m.id),...stages.map(s => "stage-"+s.id)]);
-  const defaultState = () => ({mode:"learn",completed:[],attempts:0,bestScore:0,lastVisit:null});
+  const defaultState = () => ({
+    mode:"learn",completed:[],attempts:0,bestScore:0,lastVisit:null,
+    merit:0,hintTokens:REWARD.startTokens,streak:0,lastLoginDay:null,badges:[],
+    s1:{learnDone:false,chalBest:0,stars:0}
+  });
+  const num = (v,d) => Number.isFinite(v) && v >= 0 ? Math.floor(v) : d;
 
-  // Load and sanitize saved state so a corrupted / old-format value cannot crash render()
   function loadState() {
     const s = defaultState();
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
       if (raw && typeof raw === "object") {
         if (raw.mode === "learn" || raw.mode === "challenge") s.mode = raw.mode;
-        if (Array.isArray(raw.completed)) {
-          s.completed = [...new Set(raw.completed.map(Number))].filter(id => stages.some(st => st.id === id));
-        }
-        if (Number.isFinite(raw.attempts) && raw.attempts >= 0) s.attempts = Math.floor(raw.attempts);
-        if (Number.isFinite(raw.bestScore)) s.bestScore = Math.max(0, Math.min(100, raw.bestScore));
+        if (Array.isArray(raw.completed)) s.completed = [...new Set(raw.completed.map(Number))].filter(id => stages.some(st => st.id === id));
+        s.attempts = num(raw.attempts, 0);
+        s.bestScore = Math.min(100, num(raw.bestScore, 0));
         if (typeof raw.lastVisit === "string") s.lastVisit = raw.lastVisit;
+        s.merit = num(raw.merit, 0);
+        s.hintTokens = num(raw.hintTokens, REWARD.startTokens);
+        s.streak = num(raw.streak, 0);
+        if (typeof raw.lastLoginDay === "string") s.lastLoginDay = raw.lastLoginDay;
+        if (Array.isArray(raw.badges)) s.badges = raw.badges.filter(b => BADGES.some(x => x.id === b));
+        if (raw.s1 && typeof raw.s1 === "object") {
+          s.s1.learnDone = raw.s1.learnDone === true;
+          s.s1.chalBest = Math.min(100, num(raw.s1.chalBest, 0));
+          s.s1.stars = Math.min(3, num(raw.s1.stars, 0));
+        }
       }
     } catch (e) {}
     return s;
@@ -280,38 +485,54 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
 
   let state = loadState();
   let currentPage = "home";
+  let lastRendered = null;
+  let game = null;
   const app = document.getElementById("app");
   const toastEl = document.getElementById("toast");
   const modal = document.getElementById("modal");
   let toastTimer = null;
 
-  function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-  }
-
+  function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
   function toast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add("show");
-    clearTimeout(toastTimer); // fix: rapid toasts no longer disappear early
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1900);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
   }
-
   const isDone = id => state.completed.includes(id);
   const pct = () => Math.round(state.completed.length / TOTAL * 100);
+  const shuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+  const dayStr = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; };
 
-  function setPage(page, fromHash) {
-    currentPage = validPages.has(page) ? page : "home";
-    if (!fromHash) {
-      try { history.pushState(null, "", currentPage === "home" ? location.pathname + location.search : "#" + currentPage); } catch (e) {}
-    }
-    render();
-    window.scrollTo({top:0});
+  /* ---------- 獎勵 ---------- */
+  function award(id) {
+    if (state.badges.includes(id)) return false;
+    state.badges.push(id);
+    const b = BADGES.find(x => x.id === id);
+    setTimeout(() => toast(`獲得勳章：${b.name}`), 2300);
+    return true;
+  }
+  function addMerit(n) {
+    state.merit += n;
+    if (state.merit >= 100) award("merit100");
+  }
+  function dailyCheckIn() {
+    const today = new Date();
+    const t = dayStr(today);
+    if (state.lastLoginDay === t) return;
+    const y = new Date(today); y.setDate(y.getDate() - 1);
+    state.streak = state.lastLoginDay === dayStr(y) ? state.streak + 1 : 1;
+    state.lastLoginDay = t;
+    addMerit(REWARD.daily);
+    let msg = `每日值勤報到：功勳 +${REWARD.daily}（連續 ${state.streak} 天）`;
+    if (state.streak % REWARD.streakEvery === 0) { state.hintTokens++; msg += "，獲得提示券 ×1"; }
+    if (state.streak >= 3) award("streak3");
+    save();
+    setTimeout(() => toast(msg), 400);
   }
 
-  function parentOf(page) {
-    return page.startsWith("stage-") ? "courses" : "home";
-  }
-
+  /* ---------- 共用畫面元件 ---------- */
   function pageHeader(title, sub) {
     return `
       <div class="page-title">
@@ -319,18 +540,382 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
         <div><h2>${title}</h2><p>${sub}</p></div>
       </div>`;
   }
-
   function progressBlock(label, right) {
     return `
-      <div class="progress-row">
-        <strong style="color:var(--text)">${label}</strong><span>${right}</span>
-      </div>
+      <div class="progress-row"><strong style="color:var(--text)">${label}</strong><span>${right}</span></div>
       <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct()}">
         <div class="progress-fill" style="width:${pct()}%"></div>
       </div>`;
   }
+  const ICONS = {
+    main:'<rect x="4" y="12" width="32" height="20" rx="2"/><circle cx="11" cy="22" r="3"/><rect x="17" y="16" width="14" height="5"/><path d="M17 26h14"/>',
+    handset:'<path d="M10 7h6l2 7-4 2a18 18 0 0 0 9 9l2-4 7 2v6c0 2-2 3-4 3C16 32 7 23 7 11c0-2 1-4 3-4z"/>',
+    antenna:'<path d="M20 3v25"/><path d="M20 28c-3 0-4 2-4 4h8c0-2-1-4-4-4z"/><rect x="14" y="32" width="12" height="5" rx="1"/>',
+    cap:'<circle cx="18" cy="20" r="9"/><circle cx="18" cy="20" r="4"/><path d="M27 20h5l3 5"/>',
+    battery:'<rect x="8" y="10" width="24" height="26" rx="2"/><path d="M15 6h10v4M14 23h12M20 17v12"/>',
+    frame:'<path d="M12 4v32M28 4v32M12 11h16M12 22h16M12 33h16"/>',
+    walkie:'<rect x="12" y="13" width="16" height="23" rx="4"/><path d="M15 13V4"/><rect x="15" y="17" width="10" height="6" rx="1"/><path d="M16 28h8M16 31h8"/>',
+    phone:'<rect x="12" y="4" width="16" height="32" rx="3"/><path d="M18 31h4"/>',
+    buds:'<path d="M13 10a5 5 0 1 0 0 10v12M27 10a5 5 0 1 1 0 10v12"/>',
+    usb:'<rect x="13" y="15" width="14" height="21" rx="2"/><rect x="16" y="6" width="8" height="9"/><path d="M18 9h1M21 9h1"/>',
+    cord:'<rect x="3" y="14" width="22" height="12" rx="2"/><circle cx="9" cy="20" r="1.5"/><circle cx="15" cy="20" r="1.5"/><circle cx="21" cy="20" r="1.5"/><path d="M25 20c7 0 5 12 12 12"/>',
+    wifi:'<rect x="6" y="26" width="28" height="9" rx="2"/><path d="M12 26V7M28 26V7"/><path d="M16 17a6 6 0 0 1 8 0"/>'
+  };
+  const icon = k => `<svg viewBox="0 0 40 40" aria-hidden="true">${ICONS[k] || ""}</svg>`;
 
+  function photo(viewKey, spots, cls) {
+    const v = VIEWS[viewKey];
+    return `
+      <div class="photo ${cls || ""}" style="aspect-ratio:${v.w}/${v.h}">
+        <img src="${IMG}" alt="無線電機照片（${v.name}）" draggable="false"
+          style="width:${IMG_W / v.w * 100}%;left:${-v.x / v.w * 100}%;top:${-v.y / v.h * 100}%">
+        ${spots.map(s => {
+          const p = P[s.id];
+          return `<button class="spot ${s.cls || ""}" style="left:${(p.x - v.x) / v.w * 100}%;top:${(p.y - v.y) / v.h * 100}%"
+            ${s.drop ? `data-drop="${s.drop}"` : ""} ${s.g ? `data-g="${s.g}" data-v="${s.v}"` : ""}
+            aria-label="${s.aria || "標記點"}">${s.text}</button>`;
+        }).join("")}
+      </div>`;
+  }
+  const chip = (id, label, ic) =>
+    `<button class="chip ${game && game.picked === id ? "picked" : ""}" data-drag="${id}">${ic ? icon(ic) : ""}${label}</button>`;
+
+  /* ---------- 遊戲引擎 ---------- */
+  const STEP_META = {
+    explore:  {t:"部件巡禮",   learn:"點選照片上的編號，逐一認識每個部件的名稱與用途。可切換整套／面板特寫。"},
+    label:    {t:"標籤歸位",   learn:"把下方的名稱拖曳到照片上正確的編號點（也可以先點名稱、再點位置）。放錯會告訴你原因。",
+                               challenge:"沒有提示：把所有名稱放到面板正確位置，放錯會記錯誤一次。"},
+    assemble: {t:"組裝連接",   learn:"把天線與話筒接到面板上正確的接頭。小心，面板上還有其他接頭。"},
+    match:    {t:"配件與功能配對", learn:"把每張「用途卡」拖到對應的部件旁。",
+                               challenge:"把用途卡配到正確部件。注意：其中有一張用途不屬於任何部件，請不要放。"},
+    truth:    {t:"真假辨別",   learn:"判斷每句敘述是真是假，答完都會看到解析。"},
+    sort:     {t:"異物排除",   challenge:"裝備箱混入了不屬於這套無線電的物品。把每件物品拖到「屬於本裝備」或「排除箱」。"},
+    debug:    {t:"標籤除錯",   challenge:"有人把面板標籤貼錯了！點兩個標籤即可互換，用最少步數把錯誤修正。"}
+  };
+
+  function newGame() {
+    const learn = state.mode === "learn";
+    const g = {
+      mode: state.mode, learn,
+      steps: learn ? ["explore","label","assemble","match","truth"] : ["sort","debug","label","match"],
+      i:0, errors:0, hints:0, start:Date.now(), end:null, done:false, result:null
+    };
+    initStep(g);
+    return g;
+  }
+  function initStep(g) {
+    Object.assign(g, {stepDone:false, fb:null, flash:null, picked:null, sel:null});
+    const step = g.steps[g.i];
+    if (step === "explore") { g.view = "full"; g.seen = []; }
+    if (step === "label") { g.ids = g.learn ? LABEL_LEARN : LABEL_CHAL; g.placed = []; g.tray = shuffle(g.ids); }
+    if (step === "assemble") { g.placed = []; g.tray = shuffle(Object.keys(ASSEMBLE)); }
+    if (step === "match") {
+      g.ids = g.learn ? MATCH_LEARN : MATCH_CHAL; g.placed = [];
+      g.tray = shuffle(g.learn ? g.ids : [...g.ids, "decoy"]);
+    }
+    if (step === "truth") { g.ti = 0; g.answer = null; }
+    if (step === "sort") { g.sorted = {}; g.tray = shuffle(ITEMS.map(x => x.id)); }
+    if (step === "debug") {
+      g.ids = DEBUG_IDS; g.assign = g.ids.slice();
+      const pick = shuffle(g.ids.map((_, i) => i)).slice(0, 4);
+      [[pick[0],pick[1]],[pick[2],pick[3]]].forEach(([a,b]) => { [g.assign[a], g.assign[b]] = [g.assign[b], g.assign[a]]; });
+      g.moves = 0;
+    }
+  }
+  function stepComplete(g) {
+    const s = g.steps[g.i];
+    if (s === "explore") return g.seen.length === Object.keys(P).length;
+    if (s === "label" || s === "match") return g.placed.length === g.ids.length;
+    if (s === "assemble") return g.placed.length === Object.keys(ASSEMBLE).length;
+    if (s === "truth") return g.ti >= TF.length - 1 && g.answer !== null;
+    if (s === "sort") return Object.keys(g.sorted).length === ITEMS.length;
+    if (s === "debug") return g.assign.every((id, i) => id === g.ids[i]);
+    return false;
+  }
+  function wrong(dropKey, text) {
+    game.errors++;
+    game.flash = dropKey;
+    if (game.learn) game.fb = {ok:false, text};
+  }
+  function right(text) {
+    if (game.learn) game.fb = {ok:true, text};
+    game.stepDone = stepComplete(game);
+  }
+
+  function doDrop(dragId, dropKey) {
+    const g = game; if (!g || g.done) return;
+    const step = g.steps[g.i];
+    g.picked = null;
+    if (step === "label") {
+      if (g.placed.includes(dropKey)) return render();
+      if (dragId === dropKey) { g.placed.push(dragId); g.tray = g.tray.filter(x => x !== dragId); right(`<b>✓ ${P[dragId].name}</b>：${P[dragId].use}`); }
+      else wrong(dropKey, `<b>✗ 這裡不是「${P[dragId].name}」</b>，而是「${P[dropKey].name}」：${P[dropKey].use}<br>提示：${P[dragId].name}在${P[dragId].where}。`);
+    }
+    if (step === "assemble") {
+      if (ASSEMBLE[dragId] === dropKey) { g.placed.push(dragId); g.tray = g.tray.filter(x => x !== dragId); right(`<b>✓ ${P[dragId].name} → ${P[dropKey].name}</b>：${P[dropKey].use}`); }
+      else wrong(dropKey, `<b>✗ ${P[dragId].name}不能接在「${P[dropKey].name}」</b>。${P[dropKey].use}<br>${P[dragId].name}應接到「${P[ASSEMBLE[dragId]].name}」，在${P[ASSEMBLE[dragId]].where}。`);
+    }
+    if (step === "match") {
+      if (g.placed.includes(dropKey)) return render();
+      if (dragId === dropKey) { g.placed.push(dragId); g.tray = g.tray.filter(x => x !== dragId); right(`<b>✓ ${P[dragId].name}</b>：${FUNC[dragId]}。`); }
+      else {
+        const what = dragId === "decoy" ? DECOY_FUNC : FUNC[dragId];
+        const owner = dragId === "decoy" ? "這張用途不屬於任何部件" : `「${what}」是「${P[dragId].name}」的用途`;
+        wrong(dropKey, `<b>✗ 配對錯誤</b>：${owner}。<br>「${P[dropKey].name}」的用途是：${FUNC[dropKey]}。`);
+      }
+    }
+    if (step === "sort") {
+      const item = ITEMS.find(x => x.id === dragId); if (!item) return;
+      if ((dropKey === "keep") === item.belongs) { g.sorted[dragId] = dropKey; g.tray = g.tray.filter(x => x !== dragId); right(""); }
+      else wrong(dropKey, "");
+    }
+    render();
+  }
+
+  function useHint() {
+    const g = game;
+    if (!g || g.learn || g.done || g.stepDone) return;
+    if (state.hintTokens < REWARD.hintCost) { toast("提示券不足：連續登入或零失誤通關可獲得"); return; }
+    const step = g.steps[g.i];
+    state.hintTokens -= REWARD.hintCost; g.hints++; save();
+    if (step === "label" || step === "match") { const id = g.tray.find(x => x !== "decoy"); g.placed.push(id); g.tray = g.tray.filter(x => x !== id); }
+    if (step === "sort") { const id = g.tray[0]; const it = ITEMS.find(x => x.id === id); g.sorted[id] = it.belongs ? "keep" : "bin"; g.tray = g.tray.slice(1); }
+    if (step === "debug") {
+      const i = g.assign.findIndex((id, k) => id !== g.ids[k]);
+      const j = g.assign.indexOf(g.ids[i]);
+      [g.assign[i], g.assign[j]] = [g.assign[j], g.assign[i]];
+      g.sel = null;
+    }
+    g.stepDone = stepComplete(g);
+    toast("已使用提示券 ×1");
+    render();
+  }
+
+  function finish() {
+    const g = game;
+    g.done = true; g.end = Date.now();
+    const r = {merit:0, token:0};
+    if (g.learn) {
+      r.merit = state.s1.learnDone ? REWARD.learnRepeat : REWARD.learnFirst;
+      state.s1.learnDone = true;
+      award("first-learn");
+    } else {
+      r.score = Math.max(0, 100 - g.errors * 5 - g.hints * 10);
+      r.stars = r.score >= 90 ? 3 : r.score >= 70 ? 2 : 1;
+      r.merit = Math.round(r.score / 100 * REWARD.challengeMax);
+      r.best = r.score > state.s1.chalBest;
+      state.s1.chalBest = Math.max(state.s1.chalBest, r.score);
+      state.s1.stars = Math.max(state.s1.stars, r.stars);
+      state.bestScore = Math.max(state.bestScore, r.score);
+      award("first-chal");
+      if (g.errors === 0 && g.hints === 0) { r.token = 1; state.hintTokens++; award("clean"); }
+    }
+    addMerit(r.merit);
+    if (!isDone(1)) state.completed.push(1);
+    state.completed.sort((a, b) => a - b);
+    if (state.completed.length === TOTAL) award("all4");
+    state.attempts++;
+    state.lastVisit = new Date().toISOString();
+    g.result = r;
+    save();
+  }
+
+  /* ---------- STAGE 01 畫面 ---------- */
+  function stepBody(g) {
+    const step = g.steps[g.i];
+    const armed = g.picked ? "armed" : "";
+    if (step === "explore") {
+      const total = Object.keys(P).length;
+      const ids = Object.keys(P).filter(id => P[id].view === g.view);
+      const sel = g.sel && P[g.sel];
+      return `
+        <div class="view-seg">
+          ${Object.keys(VIEWS).map(k => `<button class="${g.view === k ? "on" : ""}" data-g="view" data-v="${k}">${VIEWS[k].name}</button>`).join("")}
+        </div>
+        ${photo(g.view, ids.map((id, n) => ({id, text:n + 1, g:"spot", v:id, aria:P[id].name,
+          cls:(g.sel === id ? "sel " : "") + (g.seen.includes(id) ? "seen" : "")})))}
+        <div class="card-info" aria-live="polite">
+          ${sel ? `<strong>${sel.name}</strong>${sel.use}<small>位置：${sel.where}</small>`
+                : `<strong>點選照片上的編號</strong>每個部件都要看過一次才能進入下一步。`}
+        </div>
+        <div class="hud" style="margin:10px 0 0"><span>已認識 <b>${g.seen.length}</b> / ${total}</span>
+          ${g.seen.length < total ? `<span>${g.view === "full" ? "記得切換到「前面板特寫」" : "也看看「整套裝備」"}</span>` : ""}</div>`;
+    }
+    if (step === "label") {
+      return `
+        ${photo("panel", g.ids.map((id, n) => ({id, text:g.placed.includes(id) ? "✓" : n + 1,
+          cls:(g.placed.includes(id) ? "ok " : "") + (g.flash === id ? "bad" : ""),
+          drop:g.placed.includes(id) ? "" : id, aria:`位置 ${n + 1}`})), armed)}
+        ${g.learn && g.picked ? `<div class="guide">尋找：${P[g.picked].where}</div>` : ""}
+        <div class="tray-label">名稱標籤</div>
+        <div class="tray">${g.tray.map(id => chip(id, P[id].name)).join("")}</div>`;
+    }
+    if (step === "assemble") {
+      return `
+        ${photo("panel", ASSEMBLE_PORTS.map(id => {
+          const done = g.placed.find(k => ASSEMBLE[k] === id);
+          return {id, text:done ? "✓" : "", cls:(done ? "ok " : "port ") + (g.flash === id ? "bad" : ""),
+            drop:done ? "" : id, aria:"接頭"};
+        }), armed)}
+        ${g.learn && g.picked ? `<div class="guide">提示：${P[g.picked].name}要接到「${P[ASSEMBLE[g.picked]].name}」。</div>` : ""}
+        <div class="tray-label">配件</div>
+        <div class="tray">${g.tray.map(id => chip(id, P[id].name, id === "ant" ? "antenna" : "handset")).join("")}</div>`;
+    }
+    if (step === "match") {
+      return `
+        <div class="match ${armed}">
+          ${g.ids.map(id => `
+            <div class="match-row"><span>${P[id].name}</span>
+              <button class="slot ${g.placed.includes(id) ? "ok" : "drop-zone-slot"} ${g.flash === id ? "bad" : ""}"
+                ${g.placed.includes(id) ? "" : `data-drop="${id}"`}>
+                ${g.placed.includes(id) ? "✓ " + FUNC[id] : "拖曳用途卡到這裡"}</button></div>`).join("")}
+        </div>
+        <div class="tray-label">用途卡</div>
+        <div class="tray">${g.tray.map(id => chip(id, id === "decoy" ? DECOY_FUNC : FUNC[id])).join("")}</div>`;
+    }
+    if (step === "truth") {
+      const q = TF[g.ti]; const a = g.answer;
+      return `
+        <div class="tf">
+          <div class="tf-count">第 ${g.ti + 1} / ${TF.length} 題</div>
+          <p>${q.q}</p>
+          <div class="tf-btns">
+            <button class="tf-true" data-g="tf" data-v="1" ${a !== null ? "disabled" : ""}>○ 真</button>
+            <button class="tf-false" data-g="tf" data-v="0" ${a !== null ? "disabled" : ""}>✕ 假</button>
+          </div>
+        </div>
+        ${a !== null ? `<div class="fb ${a === q.a ? "ok" : "no"}"><b>${a === q.a ? "✓ 答對了" : "✗ 答錯了"}，這句是「${q.a ? "真" : "假"}」。</b><br>${q.why}</div>
+          ${g.ti < TF.length - 1 ? `<div class="next-row"><button class="secondary-btn" data-g="tf-next">下一題 →</button></div>` : ""}` : ""}`;
+    }
+    if (step === "sort") {
+      const zone = (k, title, sub) => `
+        <div class="drop-zone ${k} ${g.flash === k ? "bad" : ""}" data-drop="${k}">
+          <strong>${title}</strong><small>${sub}</small>
+          <div class="mini-row">${Object.keys(g.sorted).filter(id => g.sorted[id] === k).map(id => {
+            const it = ITEMS.find(x => x.id === id); return `<span class="mini">${icon(it.icon)}${it.name}</span>`; }).join("")}</div>
+        </div>`;
+      return `
+        <div class="zones ${armed}">${zone("keep","屬於本裝備","拖曳到這裡保留")}${zone("bin","排除箱","不屬於本裝備的物品")}</div>
+        <div class="tray-label">裝備箱內的物品</div>
+        <div class="tray">${g.tray.map(id => { const it = ITEMS.find(x => x.id === id); return chip(id, it.name, it.icon); }).join("")}</div>`;
+    }
+    if (step === "debug") {
+      return `
+        ${photo("panel", g.ids.map((id, n) => ({id, text:n + 1, g:"row", v:n, aria:`位置 ${n + 1}`, cls:g.sel === n ? "sel" : ""})))}
+        <div class="legend">
+          ${g.assign.map((id, n) => `<button class="lg ${g.sel === n ? "sel" : ""}" data-g="row" data-v="${n}"><i>${n + 1}</i>${P[id].name}</button>`).join("")}
+        </div>
+        <div class="hud" style="margin:10px 0 0"><span>已互換 <b>${g.moves}</b> 次</span></div>`;
+    }
+    return "";
+  }
+
+  function stage1Page() {
+    if (!game || game.mode !== state.mode) game = newGame();
+    const g = game;
+    const modeTabs = `
+      <div class="mode-switch" role="tablist" aria-label="訓練模式">
+        <button class="${state.mode === "learn" ? "on" : ""}" data-mode="learn">◈ 教學模式</button>
+        <button class="${state.mode === "challenge" ? "on" : ""}" data-mode="challenge">◎ 自由挑戰</button>
+      </div>`;
+    const head = pageHeader("STAGE 01｜裝備認識", g.learn ? "教學模式 · 錯誤時會說明原因" : "自由挑戰 · 無提示，計分計時");
+
+    if (g.done) {
+      const r = g.result;
+      return `<div class="page">${head}${modeTabs}
+        <section class="panel result">
+          ${g.learn ? `
+            <div class="eyebrow">MISSION COMPLETE</div>
+            <div class="big">任務完成</div>
+            <p>你已認識主機、天線、話筒與面板上的主要接頭和旋鈕。<br>學習過程共修正 ${g.errors} 次，用時 ${mmss(g.end - g.start)}。</p>`
+          : `
+            <div class="eyebrow">CHALLENGE SCORE${r.best ? " · 新紀錄" : ""}</div>
+            <div class="big">${r.score}</div>
+            <div class="stars">${[1,2,3].map(n => `<span class="${n <= r.stars ? "" : "off"}">★</span>`).join("")}</div>
+            <p>錯誤 ${g.errors} 次 · 使用提示 ${g.hints} 次 · 用時 ${mmss(g.end - g.start)}<br>個人最佳：${state.s1.chalBest} 分</p>`}
+          <div class="reward">
+            <span>功勳 +${r.merit}</span>
+            ${r.token ? `<span>零失誤獎勵：提示券 +1</span>` : ""}
+          </div>
+          <div class="next-row" style="justify-content:center">
+            <button class="ghost-btn" data-g="restart">再玩一次</button>
+            ${g.learn ? `<button class="primary-btn" data-mode="challenge">挑戰自由模式 →</button>`
+                      : `<button class="primary-btn" data-stage="2">前往 STAGE 02 →</button>`}
+          </div>
+        </section></div>`;
+    }
+
+    const step = g.steps[g.i];
+    const meta = STEP_META[step];
+    const last = g.i === g.steps.length - 1;
+    return `
+      <div class="page">
+        ${head}${modeTabs}
+        <div class="steps" aria-hidden="true">${g.steps.map((_, n) => `<i class="${n < g.i ? "done" : n === g.i ? "on" : ""}"></i>`).join("")}</div>
+        <section class="panel" style="margin-top:0">
+          <div class="act-head">
+            <div><h3>${meta.t}</h3><p>${g.learn ? meta.learn : meta.challenge}</p></div>
+            <span class="act-step">STEP ${g.i + 1}/${g.steps.length}</span>
+          </div>
+          ${g.learn ? "" : `
+            <div class="hud">
+              <span>⏱ <b id="timer">${mmss(Date.now() - g.start)}</b></span>
+              <span>錯誤 <b>${g.errors}</b></span>
+              <span>提示券 <b>${state.hintTokens}</b></span>
+              <button class="secondary-btn hint-btn" data-g="hint" ${g.stepDone || state.hintTokens < 1 ? "disabled" : ""}>使用提示券</button>
+            </div>`}
+          ${stepBody(g)}
+          ${g.learn && g.fb && step !== "truth" ? `<div class="fb ${g.fb.ok ? "ok" : "no"}">${g.fb.text}</div>` : ""}
+          ${g.stepDone ? `<div class="next-row"><button class="primary-btn" data-g="next">${last ? "完成任務 ✓" : "下一步 →"}</button></div>` : ""}
+        </section>
+        <div class="verify">※ 部件名稱與用途依照片面板標示整理，正式教學前請由教官依核准教材核對。</div>
+        <div class="next-row"><button class="ghost-btn" data-g="restart">重新開始本關</button></div>
+      </div>`;
+  }
+
+  function handleGame(el) {
+    const g = game; if (!g) return;
+    const act = el.dataset.g, v = el.dataset.v;
+    if (act === "restart") { game = newGame(); return render(); }
+    if (act === "hint") return useHint();
+    if (act === "next") {
+      if (!g.stepDone) return;
+      if (g.i === g.steps.length - 1) finish(); else { g.i++; initStep(g); }
+      render(); window.scrollTo({top:0}); return;
+    }
+    if (act === "view") { g.view = v; return render(); }
+    if (act === "spot") {
+      g.sel = v; if (!g.seen.includes(v)) g.seen.push(v);
+      g.stepDone = stepComplete(g); return render();
+    }
+    if (act === "tf") {
+      if (g.answer !== null) return;
+      g.answer = v === "1";
+      if (g.answer !== TF[g.ti].a) g.errors++;
+      g.stepDone = stepComplete(g); return render();
+    }
+    if (act === "tf-next") { g.ti++; g.answer = null; return render(); }
+    if (act === "row") {
+      const n = Number(v);
+      if (g.sel === null || g.sel === undefined) g.sel = n;
+      else if (g.sel === n) g.sel = null;
+      else {
+        const a = g.sel;
+        [g.assign[a], g.assign[n]] = [g.assign[n], g.assign[a]];
+        g.moves++; g.sel = null;
+        if (g.assign[a] !== g.ids[a] && g.assign[n] !== g.ids[n]) { g.errors++; g.flash = null; }
+        g.stepDone = stepComplete(g);
+      }
+      return render();
+    }
+  }
+
+  /* ---------- 其他頁面 ---------- */
   function home() {
+    const days = [1,2,3].map(n => {
+      const cyc = ((state.streak - 1) % REWARD.streakEvery) + 1;
+      return `<i class="${n <= cyc ? "on" : ""} ${n === REWARD.streakEvery ? "gift" : ""}">${n === REWARD.streakEvery ? "券" : n}</i>`;
+    }).join("");
     return `
       <div class="page">
         <section class="hero">
@@ -343,6 +928,14 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
           </div>
         </section>
 
+        <section class="panel duty" style="margin-top:0">
+          <div>
+            <strong style="font-size:13px">每日值勤</strong>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">連續登入 ${state.streak} 天 · 每 ${REWARD.streakEvery} 天獲得 1 張提示券</div>
+          </div>
+          <div class="duty-days" aria-hidden="true">${days}</div>
+        </section>
+
         <div class="section-head"><h2>選擇訓練模式</h2><span>SELECT MODE</span></div>
         <div class="mode-grid">
           <button class="mode-card ${state.mode==="learn"?"selected":""}" data-mode="learn" aria-pressed="${state.mode==="learn"}">
@@ -353,7 +946,7 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
           <button class="mode-card ${state.mode==="challenge"?"selected":""}" data-mode="challenge" aria-pressed="${state.mode==="challenge"}">
             <div class="mode-icon">◎</div>
             <div class="mode-title">自由挑戰</div>
-            <div class="mode-desc">減少提示、獨立完成任務，檢視目前熟悉程度。</div>
+            <div class="mode-desc">不給提示、計分計時，可用提示券求助。</div>
           </button>
         </div>
 
@@ -375,12 +968,17 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
               <button class="stage-card" data-stage="${s.id}">
                 <span class="stage-num">0${s.id}</span>
                 <span class="stage-copy"><strong>${s.title}</strong><small>${s.desc}</small></span>
-                <span class="stage-state ${isDone(s.id)?"done":""}">${isDone(s.id)?"✓ 已完成":"待訓練"}　›</span>
+                <span class="stage-state ${isDone(s.id)?"done":""}">${stageState(s.id)}　›</span>
               </button>`).join("")}
           </div>
         </section>
         <div class="footer">RADIO MISSION · LEARN BY DOING</div>
       </div>`;
+  }
+  function stageState(id) {
+    if (id === 1 && state.s1.stars) return "★".repeat(state.s1.stars);
+    if (id === 1 && !isDone(1)) return "可遊玩";
+    return isDone(id) ? "✓ 已完成" : "待訓練";
   }
 
   function courses() {
@@ -388,9 +986,8 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
       <div class="page">
         ${pageHeader("訓練課程","TRAINING COURSES")}
         <div class="info-box">
-          請選擇要進行的訓練階段。目前為 Milestone 01 基礎架構版本；
-          各階段互動內容將在後續里程碑逐步實作。
-          四階段名稱與內容可依既有 Demo 0.1 及核准教材校準。
+          STAGE 01「裝備認識」已開放：教學模式有部件巡禮、標籤歸位、組裝連接、配對與真假辨別，答錯會解釋原因；
+          自由挑戰加入異物排除與標籤除錯，不給提示、計分計時。STAGE 02–04 仍為預覽。
         </div>
         <div class="section-head"><h2>核心訓練階段</h2><span>${TOTAL} MODULES</span></div>
         <div class="stage-grid">
@@ -399,7 +996,7 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
               <div class="num">STAGE 0${s.id}</div>
               <strong>${s.title}</strong>
               <small>${s.desc}</small>
-              <span class="tag ${isDone(s.id)?"":"pending"}">${isDone(s.id)?"已完成":"準備進入"}</span>
+              <span class="tag ${isDone(s.id)?"":"pending"}">${s.id === 1 ? (isDone(1) ? "已完成 " + "★".repeat(state.s1.stars) : "可遊玩") : (isDone(s.id) ? "已完成" : "準備中")}</span>
             </button>`).join("")}
         </div>
         <div class="panel">${progressBlock("整體完成度", pct()+"%")}</div>
@@ -407,6 +1004,7 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
   }
 
   function stagePage(id) {
+    if (id === 1) return stage1Page();
     const s = stages.find(x => x.id === id);
     if (!s) return home();
     const mode = state.mode==="learn" ? "教學模式" : "自由挑戰";
@@ -416,21 +1014,15 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
         ${pageHeader(`STAGE 0${s.id}｜${s.title}`, mode)}
         <div class="info-box">
           <b>任務簡介</b><br>${s.desc}<br><br>
-          目前為基礎架構預覽頁。此處已建立階段導覽與模式識別，
-          實際教學素材、操作流程及評分規則將依既有 Demo 0.1 與教官審核教材接入。
+          目前為基礎架構預覽頁。實際教學素材、操作流程及評分規則將依既有 Demo 0.1 與教官審核教材接入。
         </div>
         <div class="placeholder">
           <div class="big">${s.icon}</div>
           <strong>${s.title}模組準備中</strong>
-          <p>Milestone 01 已完成頁面入口與基本導覽。<br>下一階段將在這裡加入真正可操作的訓練玩法。</p>
+          <p>下一階段將在這裡加入真正可操作的訓練玩法。</p>
           <button class="secondary-btn" style="margin-top:15px" data-action="preview-complete" data-id="${s.id}">
             ${isDone(s.id) ? "再次以測試方式完成" : "以測試方式標記完成"}
           </button>
-        </div>
-        <div class="panel">
-          <div class="progress-row"><strong style="color:var(--text)">目前模式</strong><span>${mode}</span></div>
-          <div class="list-row"><span>階段</span><b>0${s.id} / 0${TOTAL}</b></div>
-          <div class="list-row"><span>完成狀態</span><b style="color:${isDone(s.id)?"var(--green)":"var(--muted)"}">${isDone(s.id)?"已完成":"尚未完成"}</b></div>
         </div>
         ${next ? `<button class="ghost-btn" style="width:100%;margin-top:13px" data-stage="${next.id}">下一階段：STAGE 0${next.id}｜${next.title} →</button>` : ""}
       </div>`;
@@ -442,11 +1034,18 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
     return `
       <div class="page">
         ${pageHeader("訓練紀錄","TRAINING RECORD")}
-        <div class="info-box">紀錄目前儲存在這台裝置的瀏覽器中。此版本不會上傳個人資料，也尚未建立帳號或雲端同步。</div>
+        <div class="info-box">紀錄儲存在這台裝置的瀏覽器中，不會上傳個人資料，也尚未建立帳號或雲端同步。</div>
         <div class="record-grid">
+          <div class="stat"><b>${state.merit}</b><span>功勳值</span></div>
+          <div class="stat"><b>${state.hintTokens}</b><span>提示券</span></div>
+          <div class="stat"><b>${state.streak}</b><span>連續登入（天）</span></div>
           <div class="stat"><b>${state.completed.length}/${TOTAL}</b><span>完成階段</span></div>
-          <div class="stat"><b>${state.attempts}</b><span>測試完成次數</span></div>
-          <div class="stat"><b>${state.bestScore}</b><span>目前紀錄分數</span></div>
+          <div class="stat"><b>${state.s1.chalBest}</b><span>STAGE 01 挑戰最佳</span></div>
+          <div class="stat"><b>${state.attempts}</b><span>完成次數</span></div>
+        </div>
+        <div class="section-head"><h2>勳章</h2><span>${state.badges.length} / ${BADGES.length}</span></div>
+        <div class="badges">
+          ${BADGES.map(b => `<div class="badge ${state.badges.includes(b.id) ? "got" : ""}"><strong>${state.badges.includes(b.id) ? "★ " : ""}${b.name}</strong><small>${b.desc}</small></div>`).join("")}
         </div>
         <section class="panel">
           ${progressBlock("階段完成狀態", pct()+"%")}
@@ -457,6 +1056,14 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
             </div>`).join("")}
           <div class="list-row"><span>最近一次紀錄</span><b>${lastText}</b></div>
         </section>
+        <section class="panel">
+          <strong style="font-size:13px">如何獲得獎勵</strong>
+          <div class="list-row"><span>每日首次登入</span><b>功勳 +${REWARD.daily}</b></div>
+          <div class="list-row"><span>連續登入每 ${REWARD.streakEvery} 天</span><b>提示券 +1</b></div>
+          <div class="list-row"><span>完成教學模式（首次／再次）</span><b>功勳 +${REWARD.learnFirst} / +${REWARD.learnRepeat}</b></div>
+          <div class="list-row"><span>自由挑戰（依分數）</span><b>功勳最多 +${REWARD.challengeMax}</b></div>
+          <div class="list-row"><span>自由挑戰零錯誤、未用提示</span><b>提示券 +1</b></div>
+        </section>
         <button class="ghost-btn" style="width:100%;margin-top:13px" data-action="reset">重設本機測試紀錄</button>
       </div>`;
   }
@@ -464,8 +1071,19 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
   function utilityPage(id) {
     const item = menuItems.find(x => x.id === id);
     const title = item ? item.title : "功能";
+    if (id === "database") {
+      return `
+        <div class="page">
+          ${pageHeader(title,"EQUIPMENT DATABASE")}
+          <div class="info-box">點選照片上的編號查看部件說明。資料與 STAGE 01 共用，教官修改一處即可同步。</div>
+          <div class="section-head"><h2>部件一覽</h2><span>${Object.keys(P).length} ITEMS</span></div>
+          <section class="panel" style="margin-top:0">
+            ${Object.keys(P).map(k => `<div class="list-row"><span><b style="color:var(--text)">${P[k].name}</b><br>${P[k].use}</span></div>`).join("")}
+          </section>
+          <div class="verify">※ 依照片面板標示整理，請依核准教材核對。</div>
+        </div>`;
+    }
     const descriptions = {
-      database:"此區將整理經審核的裝備圖片、部件名稱與用途說明，供玩家查閱。",
       simulator:"此區將提供安全的虛擬操作面板，互動項目依核准教材設計。",
       diagnosis:"此區將提供虛構故障案例、線索檢視與診斷練習。"
     };
@@ -476,19 +1094,35 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
         <div class="placeholder">
           <div class="big">${item?item.icon:"◈"}</div>
           <strong>${title}模組已建立入口</strong>
-          <p>本次里程碑先完成導覽架構。後續將依各模組的教學目標加入互動內容。</p>
+          <p>後續將依各模組的教學目標加入互動內容。</p>
         </div>
         <button class="secondary-btn" style="width:100%;margin-top:14px" data-page="courses">查看四階段訓練 →</button>
       </div>`;
   }
 
+  /* ---------- 路由與繪製 ---------- */
+  function setPage(page, fromHash) {
+    currentPage = validPages.has(page) ? page : "home";
+    if (!fromHash) {
+      try { history.pushState(null, "", currentPage === "home" ? location.pathname + location.search : "#" + currentPage); } catch (e) {}
+    }
+    render();
+    window.scrollTo({top:0});
+  }
+  const parentOf = page => page.startsWith("stage-") ? "courses" : "home";
+
   function render() {
+    app.classList.toggle("still", lastRendered === currentPage);
+    lastRendered = currentPage;
     if (currentPage === "home") app.innerHTML = home();
     else if (currentPage === "courses") app.innerHTML = courses();
     else if (currentPage === "records") app.innerHTML = records();
     else if (currentPage.startsWith("stage-")) app.innerHTML = stagePage(Number(currentPage.split("-")[1]));
     else app.innerHTML = utilityPage(currentPage);
+    if (game) game.flash = null;
 
+    document.getElementById("w-merit").textContent = state.merit;
+    document.getElementById("w-tok").textContent = state.hintTokens;
     const navKey = currentPage.startsWith("stage-") ? "courses" : currentPage;
     document.querySelectorAll(".nav-btn").forEach(b => {
       const on = b.dataset.nav === navKey;
@@ -497,19 +1131,75 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
     });
   }
 
-  function openModal() {
-    modal.classList.add("show");
-    modal.querySelector("[data-action=modal-cancel]").focus();
+  setInterval(() => {
+    const t = document.getElementById("timer");
+    if (t && game && !game.done) t.textContent = mmss(Date.now() - game.start);
+  }, 1000);
+
+  /* ---------- 拖曳（滑鼠與觸控共用 Pointer Events） ---------- */
+  let drag = null, suppressClick = false;
+  const dropAt = (x, y) => { const el = document.elementFromPoint(x, y); return el ? el.closest("[data-drop]") : null; };
+  document.addEventListener("pointerdown", e => {
+    const el = e.target.closest("[data-drag]");
+    if (!el || e.button > 0) return;
+    drag = {id:el.dataset.drag, el, x:e.clientX, y:e.clientY, moved:false, ghost:null, over:null};
+  });
+  document.addEventListener("pointermove", e => {
+    if (!drag) return;
+    if (!drag.moved) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+      drag.moved = true;
+      const r = drag.el.getBoundingClientRect();
+      drag.ox = r.width / 2; drag.oy = r.height / 2;
+      drag.ghost = drag.el.cloneNode(true);
+      drag.ghost.classList.add("ghost");
+      drag.ghost.style.width = r.width + "px";
+      document.body.appendChild(drag.ghost);
+      drag.el.classList.add("dragging");
+    }
+    e.preventDefault();
+    drag.ghost.style.transform = `translate(${e.clientX - drag.ox}px,${e.clientY - drag.oy}px)`;
+    const over = dropAt(e.clientX, e.clientY);
+    if (over !== drag.over) {
+      if (drag.over) drag.over.classList.remove("over");
+      if (over) over.classList.add("over");
+      drag.over = over;
+    }
+  }, {passive:false});
+  function endDrag(e, cancelled) {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (!d.moved) return;
+    d.ghost.remove();
+    d.el.classList.remove("dragging");
+    if (d.over) d.over.classList.remove("over");
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 0);
+    if (cancelled) return;
+    const target = dropAt(e.clientX, e.clientY);
+    if (target) doDrop(d.id, target.dataset.drop);
   }
+  document.addEventListener("pointerup", e => endDrag(e, false));
+  document.addEventListener("pointercancel", e => endDrag(e, true));
+
+  /* ---------- 點擊 ---------- */
+  function openModal() { modal.classList.add("show"); modal.querySelector("[data-action=modal-cancel]").focus(); }
   function closeModal() { modal.classList.remove("show"); }
 
-  // FIX: listen on document, not #app — the bottom nav, brand and modal live outside #app,
-  // so in the original code the bottom navigation buttons did nothing.
   document.addEventListener("click", e => {
     const t = e.target;
     if (!(t instanceof Element)) return;
-
+    if (suppressClick) return;
     if (t === modal) { closeModal(); return; }
+
+    // 點選 → 放置（拖曳的替代方式，也支援鍵盤）
+    const dragEl = t.closest("[data-drag]");
+    if (dragEl && game) { game.picked = game.picked === dragEl.dataset.drag ? null : dragEl.dataset.drag; render(); return; }
+    const dropEl = t.closest("[data-drop]");
+    if (dropEl && game && game.picked) { doDrop(game.picked, dropEl.dataset.drop); return; }
+
+    const gEl = t.closest("[data-g]");
+    if (gEl) { handleGame(gEl); return; }
 
     const mode = t.closest("[data-mode]");
     if (mode) {
@@ -522,16 +1212,13 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
     }
     const page = t.closest("[data-page]");
     if (page) { setPage(page.dataset.page); return; }
-
     const stage = t.closest("[data-stage]");
     if (stage) { setPage("stage-" + stage.dataset.stage); return; }
-
     const nav = t.closest("[data-nav]");
     if (nav) { setPage(nav.dataset.nav); return; }
 
     const action = t.closest("[data-action]");
     if (!action) return;
-
     switch (action.dataset.action) {
       case "back": setPage(parentOf(currentPage)); break;
       case "start": setPage("courses"); break;
@@ -539,30 +1226,27 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
         const id = Number(action.dataset.id);
         if (!isDone(id)) state.completed.push(id);
         state.completed.sort((a,b) => a - b);
+        if (state.completed.length === TOTAL) award("all4");
         state.attempts++;
-        state.bestScore = Math.max(state.bestScore, Math.max(0, 100 - state.attempts * 3));
         state.lastVisit = new Date().toISOString();
         save(); render();
-        toast(state.completed.length === TOTAL ? "四階段全部完成！" : "測試紀錄已更新");
+        toast("測試紀錄已更新");
         break;
       }
-      // FIX: window.confirm() is blocked in sandboxed iframes and some in-app browsers,
-      // which made the reset button silently do nothing. Use an in-page dialog instead.
       case "reset": openModal(); break;
       case "modal-cancel": closeModal(); break;
       case "modal-confirm":
-        state = defaultState();
+        state = defaultState(); game = null;
         save(); closeModal(); render();
         toast("本機測試紀錄已重設");
         break;
     }
   });
-
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && modal.classList.contains("show")) closeModal();
+    if (e.key === "Escape" && game && game.picked) { game.picked = null; render(); }
   });
 
-  // Browser / phone back button now moves between pages instead of leaving the app
   function fromHash() {
     const h = decodeURIComponent(location.hash.slice(1));
     setPage(validPages.has(h) ? h : "home", true);
@@ -570,6 +1254,7 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
   window.addEventListener("popstate", fromHash);
   window.addEventListener("hashchange", fromHash);
 
+  dailyCheckIn();
   fromHash();
 })();
 </script>
