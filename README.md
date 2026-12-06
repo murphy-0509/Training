@@ -1,9 +1,11 @@
-# CLS FIELD TRAINING
+# FIELD TRAINING
 
-戰場救護（CLS / TCCC）情境訓練小遊戲。
+訓練入口網站：首頁列出各項訓練，點選後進入學習。
 
-- 遊玩網址：https://murphy-0509.github.io/CLS-training/
-- 單一 HTML 檔（`index.html`），不需要安裝或登入。
+- 首頁：https://murphy-0509.github.io/CLS-training/（`index.html`）
+- 戰場救護（CLS / TCCC）情境訓練小遊戲：https://murphy-0509.github.io/CLS-training/cls.html（`cls.html`）
+- 無線電通信訓練（RADIO MISSION）：即將開放
+- 單一 HTML 檔，不需要安裝或登入。
 - 內容僅供趣味預習，正式訓練請以合格教官與單位教材為準。
 
 ## 著作權
