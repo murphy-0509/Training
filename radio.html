@@ -754,6 +754,8 @@ body.locked{padding-bottom:0}
     {id:4,title:"故障排除",desc:"觀察模擬線索，練習系統化診斷。",icon:"⌕",soon:true}
   ];
   const TOTAL = stages.length;
+  const OPEN = stages.filter(s => !s.soon).length;          // 進度條只算已開放的階段
+  const doneN = p => p.completed.filter(id => stages.some(s => s.id === id && !s.soon)).length;
   const menuItems = [
     {id:"courses",icon:"▤",title:"訓練課程",desc:"進入四階段核心訓練"},
     {id:"database",icon:"▦",title:"裝備資料庫",desc:"查閱裝備與部件資訊"},
@@ -870,7 +872,7 @@ body.locked{padding-bottom:0}
   let syncTimer = null, syncChain = Promise.resolve(), syncWarned = false;
   const summary = () => ({
     merit:state.merit, streak:state.streak, equip:state.equip, lastVisit:state.lastVisit, phonBest:state.phon.best,
-    equipDone:Object.fromEntries(Object.entries(state.byEquip).map(([k, p]) => [k, {done:p.completed.length, best:p.s1.chalBest, stars:p.s1.stars}]))
+    equipDone:Object.fromEntries(Object.entries(state.byEquip).map(([k, p]) => [k, {done:doneN(p), best:p.s1.chalBest, stars:p.s1.stars}]))
   });
   function queueSync() {
     if (AUTH.mode !== "online" || !AUTH.me || !AUTH.ready) return;
@@ -893,7 +895,7 @@ body.locked{padding-bottom:0}
   const curEquip = () => EQUIP.find(e => e.id === state.equip && !e.soon) || EQUIP[0];
   const prog = () => (state.byEquip[curEquip().id] ||= progDefault());
   const isDone = id => prog().completed.includes(id);
-  const pct = () => Math.round(prog().completed.length / TOTAL * 100);
+  const pct = () => Math.min(100, Math.round(doneN(prog()) / OPEN * 100));
   const shuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
   const dayStr = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; };
@@ -1903,7 +1905,7 @@ body.locked{padding-bottom:0}
             </button>`).join("")}
         </div>
         <section class="panel">
-          ${progressBlock("訓練進度", `${prog().completed.length} / ${TOTAL} 階段完成`)}
+          ${progressBlock("訓練進度", `${doneN(prog())} / ${OPEN} 階段完成`)}
           <div class="stage-list">
             ${stages.map(s => `
               <button class="stage-card${s.soon ? " soon" : ""}" ${s.soon ? 'disabled aria-disabled="true"' : `data-stage="${s.id}"`}>
@@ -1986,7 +1988,7 @@ body.locked{padding-bottom:0}
           <div class="stat"><b>${state.merit}</b><span>功勳值</span></div>
           <div class="stat"><b>${state.hintTokens}</b><span>提示券</span></div>
           <div class="stat"><b>${state.streak}</b><span>連續登入（天）</span></div>
-          <div class="stat"><b>${prog().completed.length}/${TOTAL}</b><span>完成階段</span></div>
+          <div class="stat"><b>${doneN(prog())}/${OPEN}</b><span>完成階段</span></div>
           <div class="stat"><b>${prog().s1.chalBest}</b><span>STAGE 01 挑戰最佳</span></div>
           <div class="stat"><b>${state.attempts}</b><span>完成次數</span></div>
           <div class="stat"><b>${state.phon.seen.length}/${PH.length}</b><span>讀音卡已學</span></div>
@@ -2000,12 +2002,12 @@ body.locked{padding-bottom:0}
         <div class="section-head"><h2>各裝備進度</h2><span>EQUIPMENT</span></div>
         <section class="panel" style="margin-top:0">
           ${EQUIP.map(e => { const p = state.byEquip[e.id]; return `<div class="list-row"><span>${e.short}<br><small style="color:var(--muted)">${e.code}</small></span>
-            <b style="color:${p && p.completed.length ? "var(--green)" : "var(--muted)"}">${e.soon ? "即將推出" : e.ready ? `${p ? p.completed.length : 0}/${TOTAL} 階段${p && p.s1.chalBest ? " · 最佳 " + p.s1.chalBest : ""}` : "教材建置中"}</b></div>`; }).join("")}
+            <b style="color:${p && doneN(p) ? "var(--green)" : "var(--muted)"}">${e.soon ? "即將推出" : e.ready ? `${p ? doneN(p) : 0}/${OPEN} 階段${p && p.s1.chalBest ? " · 最佳 " + p.s1.chalBest : ""}` : "教材建置中"}</b></div>`; }).join("")}
         </section>
         <section class="panel">
           ${progressBlock(`階段完成狀態（${curEquip().short}）`, pct()+"%")}
           ${stages.map(s => `<div class="list-row"><span>STAGE 0${s.id}｜${s.title}</span>
-              <b style="color:${isDone(s.id)?"var(--green)":"var(--muted)"}">${isDone(s.id)?"已完成":"未完成"}</b></div>`).join("")}
+              <b style="color:${isDone(s.id)?"var(--green)":"var(--muted)"}">${s.soon ? "即將推出" : isDone(s.id)?"已完成":"未完成"}</b></div>`).join("")}
           <div class="list-row"><span>最近一次紀錄</span><b>${lastText}</b></div>
         </section>
         <section class="panel">
@@ -3247,7 +3249,7 @@ body.locked{padding-bottom:0}
                 const st = statusOf(r.id), sm = r.summary || {}, p = (sm.equipDone || {}).prc37c || {};
                 return `<tr>
                   <td>${esc(r.name)}${r.id === AUTH.id ? "（你）" : ""}</td><td>${esc(r.unit)}</td><td>${esc(r.rank) || "—"}</td>
-                  <td>${esc(eqShort(sm.equip))}</td><td>${num(sm.merit, 0)}</td><td>${num(p.done, 0)}/${TOTAL} · 最佳 ${num(p.best, 0)}</td><td>${num(sm.phonBest, 0)}</td>
+                  <td>${esc(eqShort(sm.equip))}</td><td>${num(sm.merit, 0)}</td><td>${num(p.done, 0)}/${OPEN} · 最佳 ${num(p.best, 0)}</td><td>${num(sm.phonBest, 0)}</td>
                   <td>${esc(when(r.updatedAt))}</td><td><span class="pill ${ST[st][1]}">${ST[st][0]}</span>${r.locked ? ` <span class="pill bad" title="${esc(r.locked.reason || "")}">已鎖機</span>` : ""}</td>
                   <td class="act">${r.locked ? `<button data-adm="unlock" data-id="${esc(r.id)}">解鎖</button>` : ""}${r.id === AUTH.id ? "" : `${st !== "approved" ? `<button data-adm="approved" data-id="${esc(r.id)}">核准</button>` : ""}${st !== "blocked" ? `<button data-adm="blocked" data-id="${esc(r.id)}">停權</button>` : ""}`}</td>
                 </tr>`; }).join("")}</tbody></table></div>`}
