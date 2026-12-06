@@ -136,8 +136,8 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
 .page-title p{font-size:10px;color:var(--muted);margin:4px 0 0}
 .info-box{padding:14px;border-radius:14px;border:1px solid rgba(84,184,237,.2);background:rgba(84,184,237,.06);color:#b8cad6;font-size:12px;line-height:1.75}
 .stage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.menu-card.soon,.stage-card.soon,.stage-tile.soon{filter:grayscale(1);opacity:.45;cursor:not-allowed;box-shadow:none}
-.menu-card.soon:hover,.stage-card.soon:hover,.stage-tile.soon:hover{transform:none}
+.menu-card.soon,.stage-card.soon,.stage-tile.soon,.equip-card.soon{filter:grayscale(1);opacity:.45;cursor:not-allowed;box-shadow:none}
+.menu-card.soon:hover,.stage-card.soon:hover,.stage-tile.soon:hover,.equip-card.soon:hover,.equip-card.soon:active{transform:none}
 .soon-tag{position:absolute;top:10px;right:10px;font-size:10px;letter-spacing:.06em;padding:2px 7px;border-radius:99px;border:1px solid currentColor;color:var(--muted)}
 .stage-tile{border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(14,31,46,.9);text-align:left;min-height:120px;transition:.18s}
 .stage-tile .num{font-size:10px;color:var(--blue);letter-spacing:.13em}
@@ -690,11 +690,11 @@ body.locked{padding-bottom:0}
   ];
   const CFG = {
     pack:{name:"背負型", model:"CS/PRC-37C", note:"人員攜帶便利"},
-    veh: {name:"車裝型", model:"CS/VRC-191C／193C／194C", note:"置於車輛、延伸距離"}
+    veh: {name:"車裝型", model:"CS/VRC-191C／193C", note:"置於車輛、延伸距離"}
   };
   const MODELS = [
     ["背負型跳頻無線電機","CS/PRC-37C"],["車裝一型跳頻無線電機","CS/VRC-191C"],
-    ["車裝二型跳頻無線電機","CS/VRC-193C"],["車裝中繼型跳頻無線電機","CS/VRC-194C"]
+    ["車裝二型跳頻無線電機","CS/VRC-193C"]
   ];
   const RANGE = [
     ["低功率","300–500 公尺","300–500 公尺"],["中功率","3–5 公里","3–5 公里"],
@@ -773,9 +773,7 @@ body.locked{padding-bottom:0}
      ant:"車裝形天線／AMX-85 桅桿（依表 2 車裝型欄位）", range:VEH_RANGE},
     {id:"vrc193c", code:"CS/VRC-193C", short:"193C 車裝二型",  name:"車裝二型跳頻無線電機",   kind:"veh",   kit:"veh193", ready:true,
      ant:"車裝形天線／AMX-85 桅桿（依表 2 車裝型欄位）", range:VEH_RANGE},
-    {id:"vrc194c", code:"CS/VRC-194C", short:"194C 車裝中繼型", name:"車裝中繼型跳頻無線電機", kind:"relay", ready:false,
-     ant:"車裝形天線／AMX-85 桅桿（依表 2 車裝型欄位）", range:VEH_RANGE},
-    {id:"mhr112",  code:"MHR-112",     short:"MHR-112 手持式", name:"班排手持式無線電機",     kind:"hand",  ready:false,
+    {id:"mhr112",  code:"MHR-112",     short:"MHR-112 手持式", name:"班排手持式無線電機",     kind:"hand",  ready:false, soon:true,
      ant:"待提供", range:"待提供"}
   ];
   const EQ_TODO = {
@@ -812,7 +810,7 @@ body.locked{padding-bottom:0}
     s.streak = num(raw.streak, 0);
     if (typeof raw.lastLoginDay === "string") s.lastLoginDay = raw.lastLoginDay;
     if (Array.isArray(raw.badges)) s.badges = raw.badges.filter(b => BADGES.some(x => x.id === b));
-    if (EQUIP.some(e => e.id === raw.equip)) s.equip = raw.equip;
+    if (EQUIP.some(e => e.id === raw.equip && !e.soon)) s.equip = raw.equip;
     if (typeof raw.equipDay === "string") s.equipDay = raw.equipDay;
     s.savedAt = num(raw.savedAt, 0);
     if (raw.phon && typeof raw.phon === "object") {
@@ -892,7 +890,7 @@ body.locked{padding-bottom:0}
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
   }
-  const curEquip = () => EQUIP.find(e => e.id === state.equip) || EQUIP[0];
+  const curEquip = () => EQUIP.find(e => e.id === state.equip && !e.soon) || EQUIP[0];
   const prog = () => (state.byEquip[curEquip().id] ||= progDefault());
   const isDone = id => prog().completed.includes(id);
   const pct = () => Math.round(prog().completed.length / TOTAL * 100);
@@ -2002,7 +2000,7 @@ body.locked{padding-bottom:0}
         <div class="section-head"><h2>各裝備進度</h2><span>EQUIPMENT</span></div>
         <section class="panel" style="margin-top:0">
           ${EQUIP.map(e => { const p = state.byEquip[e.id]; return `<div class="list-row"><span>${e.short}<br><small style="color:var(--muted)">${e.code}</small></span>
-            <b style="color:${p && p.completed.length ? "var(--green)" : "var(--muted)"}">${e.ready ? `${p ? p.completed.length : 0}/${TOTAL} 階段${p && p.s1.chalBest ? " · 最佳 " + p.s1.chalBest : ""}` : "教材建置中"}</b></div>`; }).join("")}
+            <b style="color:${p && p.completed.length ? "var(--green)" : "var(--muted)"}">${e.soon ? "即將推出" : e.ready ? `${p ? p.completed.length : 0}/${TOTAL} 階段${p && p.s1.chalBest ? " · 最佳 " + p.s1.chalBest : ""}` : "教材建置中"}</b></div>`; }).join("")}
         </section>
         <section class="panel">
           ${progressBlock(`階段完成狀態（${curEquip().short}）`, pct()+"%")}
@@ -3173,10 +3171,10 @@ body.locked{padding-bottom:0}
         <div class="info-box">同系列主機相同，但背負式、車裝型與手持式的配件不同，例如車裝底座、揚聲器、功率放大器與導線。選定後，訓練課程、模擬操作與故障診斷都以這套裝備為準，進度也分開記錄。</div>
         <div class="equip-list">
           ${EQUIP.map(e => `
-            <button class="equip-card ${state.equip === e.id ? "on" : ""}" data-equip="${e.id}">
+            <button class="equip-card${state.equip === e.id && !e.soon ? " on" : ""}${e.soon ? " soon" : ""}" ${e.soon ? 'disabled aria-disabled="true"' : `data-equip="${e.id}"`}>
               <span class="eq-ic">${eqIcon(e.kind)}</span>
               <span class="eq-copy"><strong>${e.short}</strong><small>${e.code}｜${e.name}</small></span>
-              <span class="tag ${e.ready ? "" : "pending"}">${e.ready ? "教材可用" : "建置中"}</span>
+              <span class="tag ${e.ready ? "" : "pending"}">${e.soon ? "即將推出" : e.ready ? "教材可用" : "建置中"}</span>
             </button>`).join("")}
         </div>
       </div>`;
