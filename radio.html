@@ -136,6 +136,9 @@ h1{font-size:clamp(27px,6vw,42px);letter-spacing:.09em;margin:10px 0 7px;line-he
 .page-title p{font-size:10px;color:var(--muted);margin:4px 0 0}
 .info-box{padding:14px;border-radius:14px;border:1px solid rgba(84,184,237,.2);background:rgba(84,184,237,.06);color:#b8cad6;font-size:12px;line-height:1.75}
 .stage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.menu-card.soon,.stage-card.soon,.stage-tile.soon{filter:grayscale(1);opacity:.45;cursor:not-allowed;box-shadow:none}
+.menu-card.soon:hover,.stage-card.soon:hover,.stage-tile.soon:hover{transform:none}
+.soon-tag{position:absolute;top:10px;right:10px;font-size:10px;letter-spacing:.06em;padding:2px 7px;border-radius:99px;border:1px solid currentColor;color:var(--muted)}
 .stage-tile{border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(14,31,46,.9);text-align:left;min-height:120px;transition:.18s}
 .stage-tile .num{font-size:10px;color:var(--blue);letter-spacing:.13em}
 .stage-tile strong{display:block;font-size:13px;margin:10px 0 5px}
@@ -748,18 +751,18 @@ body.locked{padding-bottom:0}
     {id:1,title:"裝備認識",desc:"認識設備外觀、部件名稱與基本用途。",icon:"▦"},
     {id:2,title:"基本操作",desc:"分辨旋鈕類、按鍵類、接頭類，點選放大看操作與功能。",icon:"⌁"},
     {id:3,title:"通信設定",desc:"開機、關機、用戶碼、網路碼等設定：先看教學，再自己操作一次。",icon:"▤"},
-    {id:4,title:"故障排除",desc:"觀察模擬線索，練習系統化診斷。",icon:"⌕"}
+    {id:4,title:"故障排除",desc:"觀察模擬線索，練習系統化診斷。",icon:"⌕",soon:true}
   ];
   const TOTAL = stages.length;
   const menuItems = [
     {id:"courses",icon:"▤",title:"訓練課程",desc:"進入四階段核心訓練"},
     {id:"database",icon:"▦",title:"裝備資料庫",desc:"查閱裝備與部件資訊"},
     {id:"phonetic",icon:"◉",title:"標準讀音",desc:"翻卡學習數字與字母讀法"},
-    {id:"simulator",icon:"⌁",title:"模擬操作",desc:"進入互動操作練習"},
-    {id:"diagnosis",icon:"⌕",title:"故障診斷",desc:"進入模擬診斷練習"},
+    {id:"simulator",icon:"⌁",title:"模擬操作",desc:"進入互動操作練習",soon:true},
+    {id:"diagnosis",icon:"⌕",title:"故障診斷",desc:"進入模擬診斷練習",soon:true},
     {id:"records",icon:"▥",title:"訓練紀錄",desc:"查看進度與學習成果"}
   ];
-  const validPages = new Set(["home","equip","admin","profile",...menuItems.map(m => m.id),...stages.map(s => "stage-"+s.id)]);
+  const validPages = new Set(["home","equip","admin","profile",...menuItems.filter(m => !m.soon).map(m => m.id),...stages.filter(s => !s.soon).map(s => "stage-"+s.id)]);
 
   /* 裝備清單：同系列主機相同，配件不同。ready=false 代表教材建置中（待教官提供照片與資料） */
   const VEH_RANGE = "低 300–500 公尺／中 3–5 公里／高 10–15 公里／50瓦 30–50 公里";
@@ -1896,8 +1899,8 @@ body.locked{padding-bottom:0}
         ${AUTH.admin ? `<button class="admin-card" data-page="admin"><span>⚙</span><span><strong>管理後台</strong><small>通行碼、學員名冊、核准與停權</small></span><span class="chevron" style="position:static">›</span></button>` : ""}
         <div class="menu-grid">
           ${menuItems.map(item => `
-            <button class="menu-card" data-page="${item.id}">
-              <span class="chevron">›</span><div class="icon">${item.icon}</div>
+            <button class="menu-card${item.soon ? " soon" : ""}" ${item.soon ? 'disabled aria-disabled="true"' : `data-page="${item.id}"`}>
+              ${item.soon ? `<span class="soon-tag">即將推出</span>` : `<span class="chevron">›</span>`}<div class="icon">${item.icon}</div>
               <strong>${item.title}</strong><small>${item.desc}</small>
             </button>`).join("")}
         </div>
@@ -1905,10 +1908,10 @@ body.locked{padding-bottom:0}
           ${progressBlock("訓練進度", `${prog().completed.length} / ${TOTAL} 階段完成`)}
           <div class="stage-list">
             ${stages.map(s => `
-              <button class="stage-card" data-stage="${s.id}">
+              <button class="stage-card${s.soon ? " soon" : ""}" ${s.soon ? 'disabled aria-disabled="true"' : `data-stage="${s.id}"`}>
                 <span class="stage-num">0${s.id}</span>
                 <span class="stage-copy"><strong>${s.title}</strong><small>${s.desc}</small></span>
-                <span class="stage-state ${isDone(s.id)?"done":""}">${stageState(s.id)}　›</span>
+                <span class="stage-state ${isDone(s.id)?"done":""}">${s.soon ? "即將推出" : stageState(s.id) + "　›"}</span>
               </button>`).join("")}
           </div>
         </section>
@@ -1929,15 +1932,15 @@ body.locked{padding-bottom:0}
         ${eqbar()}
         <div class="info-box">
           ${curEquip().ready ? "" : `<b>${curEquip().short}教材建置中。</b>以下為 37C 背負式已開放的內容架構；此裝備的關卡會在資料到齊後開放。<br><br>`}STAGE 01「裝備認識」：教學模式有部件巡禮、標籤歸位、組裝連接、天線選配、功能配對與對錯判斷，答錯會解釋原因；
-          自由挑戰加入異物排除、標籤除錯與天線規格，不給提示、計分計時。STAGE 02 基本操作：分類認識旋鈕、按鍵、接頭，點選放大看操作；STAGE 03 通信設定：依功能先看教學示範，再在完整主機畫面上無提示操作一次。STAGE 04 仍為預覽。
+          自由挑戰加入異物排除、標籤除錯與天線規格，不給提示、計分計時。STAGE 02 基本操作：分類認識旋鈕、按鍵、接頭，點選放大看操作；STAGE 03 通信設定：依功能先看教學示範，再在完整主機畫面上無提示操作一次。STAGE 04「故障排除」即將推出。
         </div>
         <div class="section-head"><h2>核心訓練階段</h2><span>${TOTAL} MODULES</span></div>
         <div class="stage-grid">
           ${stages.map(s => `
-            <button class="stage-tile" data-stage="${s.id}">
+            <button class="stage-tile${s.soon ? " soon" : ""}" ${s.soon ? 'disabled aria-disabled="true"' : `data-stage="${s.id}"`}>
               <div class="num">STAGE 0${s.id}</div>
               <strong>${s.title}</strong><small>${s.desc}</small>
-              <span class="tag ${isDone(s.id)?"":"pending"}">${!curEquip().ready ? "建置中" : s.id === 1 ? (isDone(1) ? "已完成 " + "★".repeat(prog().s1.stars) : "可遊玩") : (isDone(s.id) ? "已完成" : s.id <= 3 ? "可遊玩" : "準備中")}</span>
+              <span class="tag ${isDone(s.id)?"":"pending"}">${s.soon ? "即將推出" : !curEquip().ready ? "建置中" : s.id === 1 ? (isDone(1) ? "已完成 " + "★".repeat(prog().s1.stars) : "可遊玩") : (isDone(s.id) ? "已完成" : s.id <= 3 ? "可遊玩" : "準備中")}</span>
             </button>`).join("")}
         </div>
         <div class="panel">${progressBlock("整體完成度", pct()+"%")}</div>
