@@ -10,18 +10,21 @@
 <meta name="author" content="華華">
 <meta name="copyright" content="© 2026 華華 版權所有">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#171d20">
+<meta name="theme-color" content="#262b31">
 <title>FIELD TRAINING｜訓練入口</title>
 <style>
 :root {
   color-scheme: dark;
-  --panel: #1b2425;
-  --line: #536455;
-  --olive: #9fb58a;
-  --green: #397b54;
+  --bg1: #262b31; --bg2: #343b44; --glow: #5a6470;
+  --panel: #313840;
+  --panel2: #3e4651;
+  --line: #6b7682;
+  --olive: #e2be6a;
+  --green: #d4a843;
+  --btn-text: #1f2329;
   --red: #a93434;
-  --text: #edf1e9;
-  --muted: #aab5a2;
+  --text: #f1f4f7;
+  --muted: #b9c1ca;
   --amber: #d6b46d;
 }
 * { box-sizing: border-box; }
@@ -29,8 +32,8 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 50% -15%, #354536 0%, transparent 48%),
-    linear-gradient(145deg, #111719, #17201e 55%, #101517);
+    radial-gradient(ellipse at 50% -15%, var(--glow) 0%, transparent 48%),
+    linear-gradient(145deg, var(--bg1), var(--bg2) 55%, var(--bg1));
   color: var(--text);
   font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
   line-height: 1.6;
@@ -43,7 +46,7 @@ h1 { font-size: clamp(28px, 6vw, 40px); margin: 0 0 8px; letter-spacing: .04em; 
 .card {
   position: relative; display: flex; flex-direction: column; gap: 10px;
   padding: 22px 20px 20px; border-radius: 16px;
-  background: linear-gradient(160deg, #222d2c, var(--panel));
+  background: linear-gradient(160deg, var(--panel2), var(--panel));
   border: 1px solid var(--line); color: inherit; text-decoration: none;
   transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
@@ -54,10 +57,11 @@ a.card:hover, a.card:focus-visible { transform: translateY(-2px); border-color: 
 .card h2 { margin: 0; font-size: 20px; }
 .card .en { color: var(--muted); font: 700 11px/1 ui-monospace, monospace; letter-spacing: .18em; }
 .card p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
-.go { align-self: flex-start; margin-top: 6px; padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; background: var(--green); color: #fff; }
+.go { align-self: flex-start; margin-top: 6px; padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; background: var(--green); color: var(--btn-text); }
 .soon { opacity: .7; cursor: default; }
 .soon .go { background: transparent; border: 1px dashed var(--amber); color: var(--amber); }
 footer { margin-top: 40px; color: var(--muted); font-size: 12px; text-align: center; }
+footer .updated { opacity: .8; }
 </style>
 </head>
 <body>
@@ -81,7 +85,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 12px; text-align: cen
       <span class="go">即將開放</span>
     </div>
   </div>
-  <footer>內容僅供預習，正式訓練請以合格教官與單位教材為準。<br>© 2026 華華 版權所有</footer>
+  <footer>內容僅供預習，正式訓練請以合格教官與單位教材為準。<br>© 2026 華華 版權所有<br><span class="updated">最後更新：2026-12-06</span></footer>
 </main>
 </body>
 </html>
