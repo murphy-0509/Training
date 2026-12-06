@@ -101,6 +101,74 @@ body {
   color: #d6f0c0;
 }
 
+.score-box {
+  margin: 12px 0 6px;
+  padding: 12px;
+  border: 1px solid #6fb2e6;
+  border-radius: 8px;
+  background: rgba(0,0,0,.22);
+  text-align: center;
+}
+
+.score-box.low {
+  border-color: #ff8b8b;
+  background: rgba(120,30,30,.25);
+}
+
+.score-value {
+  font: 800 30px/1.3 ui-monospace, Menlo, monospace;
+  color: #cfe8ff;
+}
+
+.score-box.low .score-value { color: #ffb0b0; }
+
+.score-line {
+  margin-top: 8px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+.panel.feedback {
+  border-color: #91b46f;
+}
+
+.feedback-text {
+  width: 100%;
+  min-height: 110px;
+  margin-top: 6px;
+  padding: 12px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: #111a18;
+  border: 1px solid #596a59;
+  border-radius: 7px;
+  resize: vertical;
+}
+
+.feedback-text:focus {
+  outline: 2px solid #91b46f;
+  outline-offset: 1px;
+}
+
+.feedback-count {
+  text-align: right;
+}
+
+.feedback-msg.ok { color: #a8d19b; font-weight: 700; }
+.feedback-msg.warn { color: #ff8b8b; font-weight: 700; }
+
+.report-feedback {
+  white-space: pre-wrap;
+  padding: 10px 12px;
+  border: 1px solid #536455;
+  border-radius: 7px;
+  background: rgba(0,0,0,.2);
+  font-size: 14px;
+}
+
 .time-verdict {
   margin-top: 8px;
   font-size: 16px;
@@ -1051,6 +1119,12 @@ function reportText() {
   lines.push("");
   lines.push(`▍一次答對的情境：${s.cleanScenes.length} 個`);
 
+  if (report?.feedback) {
+    lines.push("");
+    lines.push("▍意見回饋");
+    lines.push(report.feedback);
+  }
+
   return lines.join("\n");
 
 }
@@ -1101,6 +1175,7 @@ function showReport() {
       ${wrongHtml}
 
       <p class="note" style="margin-top:12px">一次答對的情境：${s.cleanScenes.length} 個</p>
+      ${report?.feedback ? `<div class="steps-head">意見回饋</div><p class="report-feedback">${esc(report.feedback)}</p>` : ""}
       ` : `<p>這一輪還沒有作答紀錄喔～先去玩幾題吧！</p>`}
 
       <p class="note report-copy-msg" hidden></p>
@@ -1219,6 +1294,7 @@ function timerReset() {
 
 // 重新開始一輪（同一模式），計時與成績單都歸零
 function restartRun() {
+  uploadUnfinished(false);
   runId = Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36);
   startReport();
   timerReset();
@@ -1241,6 +1317,240 @@ function timeBox(label) {
       <div class="time-value">⏱ ${fmtDuration(ms)}</div>
       <div class="note">（${fmtDurationZh(ms)}，不含三大階段轉換畫面）</div>
     </div>`;
+}
+
+
+// =================================
+// 正確率評語（未達 75% 會被嘲諷🤣）
+// =================================
+
+const PASS_RATE = 75;
+
+const TAUNTS = [
+  "一般民眾的分數都比你高欸🤣 回去把課本翻一翻吧！",
+  "民眾隨便點點都快 75% 了，你確定你是 CLS 嗎？🫣",
+  "路過的阿伯答得都比你好😏 隊友聽到都想自己止血了…",
+  "這個正確率…民眾看了都想來幫你上止血帶🙄",
+  "你的隊友已經在偷偷學怎麼自救了😱 再練一下吧！"
+];
+
+const PRAISES = [
+  "正確率贏過一般民眾，有在讀書喔😎",
+  "不錯不錯👍 這個正確率民眾只能望塵莫及～",
+  "穩！隊友交給你很放心💪"
+];
+
+function scoreBox() {
+
+  const s = summarize();
+  if (!s.total) return "";
+
+  const low = s.rate < PASS_RATE;
+  const list = low ? TAUNTS : PRAISES;
+  const line = list[Math.floor(Math.random() * list.length)];
+
+  return `
+    <div class="score-box ${low ? "low" : ""}">
+      <div class="time-label">答題正確率</div>
+      <div class="score-value">${s.rate}%</div>
+      <div class="note">（作答 ${s.total} 次，答對 ${s.right}、答錯 ${s.wrong}）</div>
+      <div class="score-line">${low ? "😏 " : ""}${line}</div>
+    </div>`;
+
+}
+
+
+// =================================
+// 意見回饋
+// 有登入、有權限：直接存到後台（只有製作人看得到）
+// 其他：存進成績單，請玩家複製成績單傳給製作人
+// =================================
+
+function feedbackPanel() {
+
+  const panel = document.createElement("section");
+
+  panel.className = "panel feedback reveal d1";
+  panel.innerHTML = `
+    <div class="panel-title">💬 FEEDBACK / 意見回饋</div>
+    <h2>玩完有什麼想法嗎？</h2>
+    <p class="note">題目、畫面、哪裡卡住、想新增什麼，都歡迎留言給製作人～</p>
+    <label class="note" for="feedbackText" style="display:block;margin-top:8px">留言內容</label>
+    <textarea id="feedbackText" class="feedback-text" maxlength="500"
+      placeholder="例如：鼻咽管那題好難！希望多一點插圖～"></textarea>
+    <div class="feedback-count note">0 / 500</div>
+    <button class="action" type="button" id="feedbackSend">✉ 送出回饋</button>
+    <p class="note feedback-msg" id="feedbackMsg" hidden></p>
+  `;
+
+  const ta = panel.querySelector("#feedbackText");
+  const msg = panel.querySelector("#feedbackMsg");
+  const btn = panel.querySelector("#feedbackSend");
+  const count = panel.querySelector(".feedback-count");
+
+  if (report?.feedback) ta.value = report.feedback;
+  count.textContent = `${ta.value.length} / 500`;
+
+  ta.addEventListener("input", () => {
+    count.textContent = `${ta.value.length} / 500`;
+    msg.hidden = true;
+  });
+
+  btn.addEventListener("click", async () => {
+
+    const text = ta.value.trim().slice(0, 500);
+
+    if (!text) {
+      msg.textContent = "請先寫一點內容再送出喔～";
+      msg.className = "note feedback-msg warn";
+      msg.hidden = false;
+      ta.focus();
+      return;
+    }
+
+    // 一律存進成績單（玩家自己的手機）
+    if (!report) startReport();
+    report.feedback = text;
+    saveReport();
+
+    btn.disabled = true;
+    btn.textContent = "送出中…";
+
+    let sentOnline = uploadFeedback(text);
+
+    if (logDoc) {
+      try {
+        await logDoc.collection("events").add({
+          name: playerName, mode, runId, at: new Date().toISOString(),
+          type: "feedback", text
+        });
+        sentOnline = true;
+      } catch (e) {
+        stopLogging(e);
+      }
+    }
+
+    btn.disabled = false;
+    btn.textContent = "✉ 更新回饋";
+    tone(760,.1);
+
+    msg.className = "note feedback-msg ok";
+    msg.textContent = sentOnline
+      ? "✓ 已送出，謝謝你的回饋！製作人會看到喔～"
+      : "✓ 已記下！請按「📋 查看成績單」→「複製成績單」，連同回饋一起傳給製作人，謝謝你～";
+    msg.hidden = false;
+
+  });
+
+  return panel;
+
+}
+
+
+// =================================
+// 上傳到 Google 試算表（每輪結束上傳一次）
+// SHEET_URL：Google Apps Script「網頁應用程式」的部署網址
+// 中途離開時會先上傳「未完成」版本；同一輪之後再上傳會覆蓋，不會重複
+// =================================
+
+const SHEET_URL = "";
+
+function sendToSheet(payload, beacon = false) {
+
+  if (!SHEET_URL) return false;
+
+  const body = JSON.stringify(payload);
+
+  try {
+    if (beacon && navigator.sendBeacon) {
+      return navigator.sendBeacon(SHEET_URL, new Blob([body], { type: "text/plain;charset=utf-8" }));
+    }
+    fetch(SHEET_URL, {
+      method: "POST",
+      mode: "no-cors",
+      keepalive: body.length < 60000,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body
+    }).catch(() => {});
+    return true;
+  } catch (e) {
+    return false;
+  }
+
+}
+
+function runPayload(completed) {
+
+  const s = summarize();
+  const ms = runId ? timerNow() : (report.elapsedMs || 0);
+
+  return {
+    type: "run",
+    runId: report.runId,
+    name: report.name || playerName,
+    mode: MODE_NAMES[runId ? mode : report.mode] || "",
+    completed,
+    startedAt: report.startedAt,
+    finishedAt: new Date().toISOString(),
+    elapsedMs: ms,
+    elapsed: fmtDuration(ms),
+    total: s.total,
+    right: s.right,
+    wrong: s.wrong,
+    rate: s.rate,
+    verdict: completed && runId && mode === "full" ? timeVerdict(ms) : "",
+    entries: report.entries.map(e => ({
+      mission: e.mission,
+      scenario: sceneName(e),
+      caseText: e.caseText,
+      choice: e.choice,
+      result: e.result,
+      at: e.at
+    }))
+  };
+
+}
+
+// completed：這一輪是否走到結束畫面；beacon：頁面即將關閉時用
+function uploadRun(completed, beacon = false) {
+
+  if (!report || !report.entries.length) return;
+
+  // 已經上傳過完成版本，就不再用「未完成」覆蓋
+  if (!completed && report.final) return;
+
+  if (sendToSheet(runPayload(completed), beacon) && completed) {
+    report.final = true;
+    saveReport();
+  }
+
+}
+
+function uploadFeedback(text) {
+  return sendToSheet({
+    type: "feedback",
+    runId: report?.runId || runId,
+    name: playerName,
+    mode: MODE_NAMES[mode] || "",
+    text,
+    at: new Date().toISOString()
+  });
+}
+
+// 中途切走或關閉頁面：先上傳目前進度
+function uploadUnfinished(beacon) {
+  if (runId && report && !report.final) uploadRun(false, beacon);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") uploadUnfinished(true);
+});
+
+window.addEventListener("pagehide", () => uploadUnfinished(true));
+
+// 上次沒上傳到的那一輪（例如網頁被系統關掉），打開時補傳
+if (report && !report.final && report.entries.length) {
+  setTimeout(() => uploadRun(false), 1500);
 }
 
 
@@ -5160,6 +5470,7 @@ function renderTfcComplete() {
     <h2>辛苦了👏 戰術區照護 MARCH / PAWS 全部完成！</h2>
     <p>傷患狀況已穩定，準備撤離。</p>
     ${timeBox(mode === "full" ? "目前累計時間" : "戰術區照護花費時間")}
+    ${mode === "tfc" ? scoreBox() : ""}
     <p class="note">下一階段：後送照護（Tactical Evacuation Care，MISSION 003）。</p>
   `;
 
@@ -5179,6 +5490,8 @@ function renderTfcComplete() {
   home.addEventListener("click", renderHome);
 
   game.append(panel, next, again, reportButton(), home);
+
+  if (mode === "tfc") uploadRun(true);
 
   successSound();
 
@@ -5409,6 +5722,7 @@ function renderFinale() {
     </p>
     ${timeBox(mode === "full" ? "全流程總花費時間" : "本次花費時間")}
     ${mode === "full" ? `<div class="time-verdict">${timeVerdict(timerNow())}</div>` : ""}
+    ${scoreBox()}
     <p class="finale-sign">小遊戲製作人 留</p>
   `;
 
@@ -5426,7 +5740,9 @@ function renderFinale() {
   home.textContent = "⌂ 回到首頁";
   home.addEventListener("click", renderHome);
 
-  game.append(panel, reportButton("action secondary reveal d1"), home);
+  game.append(panel, feedbackPanel(), reportButton("action secondary reveal d1"), home);
+
+  uploadRun(true);
 
   successSound();
   setTimeout(() => tone(1046,.2), 260);
@@ -5505,6 +5821,7 @@ function renderTfcMenu() {
 function renderHome() {
 
   timerPause();
+  uploadUnfinished(false);
   runId = "";
   timerRender();
 
@@ -5672,6 +5989,7 @@ function renderCufDone() {
     <h2>恭喜你成功帶領傷員撤離至 TFC！</h2>
     <p>敵火下作業（Care Under Fire）階段完成。</p>
     ${timeBox(mode === "cuf" ? "敵火下作業花費時間" : "目前累計時間")}
+    ${mode === "cuf" ? scoreBox() : ""}
   `;
 
   const again = document.createElement("button");
@@ -5682,7 +6000,11 @@ function renderCufDone() {
   const next = document.createElement("button");
   next.className = "action secondary reveal d1";
   next.textContent = "▶ 接著挑戰戰術區照護";
-  next.addEventListener("click", () => { mode = "full"; renderStage5(); });
+  next.addEventListener("click", () => {
+    mode = "full";
+    if (report) { report.mode = "full"; saveReport(); }
+    renderStage5();
+  });
 
   const home = document.createElement("button");
   home.className = "action secondary reveal d2";
@@ -5690,6 +6012,8 @@ function renderCufDone() {
   home.addEventListener("click", renderHome);
 
   game.append(panel, again, next, reportButton(), home);
+
+  if (mode === "cuf") uploadRun(true);
 
 }
 
