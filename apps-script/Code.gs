@@ -1,5 +1,6 @@
 /**
- * CLS FIELD TRAINING — 遊玩紀錄接收程式（Google Apps Script）
+ * FIELD TRAINING — 遊玩紀錄接收程式（Google Apps Script）
+ * 同時接收「CLS 戰場救護」與「無線電通信訓練（RADIO MISSION）」的紀錄
  * © 2026 華華 版權所有
  *
  * 使用方式：
@@ -10,22 +11,30 @@
  * 4. 複製「網頁應用程式網址」給遊戲使用
  *
  * 每一輪遊戲結束上傳一次；同一輪再次上傳時會覆蓋舊資料（不會重複）。
+ * 無線電訓練：每完成一個關卡或功能上傳一筆，寫入「無線電紀錄」工作表。
+ *
+ * 更新這段程式後：部署 → 管理部署作業 → 編輯（鉛筆）→ 版本選「新版本」→ 部署，
+ * 網址不會改變，遊戲不用重新設定。
  */
 
 const SHEET_ANSWERS  = "作答紀錄";
 const SHEET_RUNS     = "遊玩紀錄";
 const SHEET_FEEDBACK = "意見回饋";
 const SHEET_STATS    = "統計";
+const SHEET_RADIO    = "無線電紀錄";
 
 const HEAD_ANSWERS  = ["上傳時間", "遊玩編號", "角色名稱", "模式", "任務", "情境", "傷情", "選擇", "結果", "答錯", "作答時間"];
 const HEAD_RUNS     = ["上傳時間", "遊玩編號", "角色名稱", "模式", "是否完成", "開始時間", "結束時間",
                        "花費秒數", "花費時間", "作答次數", "答對", "答錯", "正確率(%)", "時間評語"];
 const HEAD_FEEDBACK = ["上傳時間", "遊玩編號", "角色名稱", "模式", "回饋內容"];
 
+const HEAD_RADIO    = ["上傳時間", "紀錄編號", "角色名稱", "單位", "身分", "裝備", "模式", "關卡", "項目", "類型",
+                       "是否完成", "使用提示", "誤按/錯誤", "花費秒數", "分數", "累積功勳", "備註", "遊玩時間"];
+
 const RESULT_NAMES = { correct: "答對", wrong: "答錯", fail: "失敗" };
 
 function doGet() {
-  return ContentService.createTextOutput("CLS logger OK");
+  return ContentService.createTextOutput("FIELD TRAINING logger OK");
 }
 
 function doPost(e) {
@@ -72,6 +81,18 @@ function doPost(e) {
         ]);
         answers.getRange(answers.getLastRow() + 1, 1, rows.length, HEAD_ANSWERS.length).setValues(rows);
       }
+    }
+
+    if (data.type === "radio") {
+      const sh = getSheet(ss, SHEET_RADIO, HEAD_RADIO);
+      sh.appendRow([
+        now, runId, clean(data.name, 40), clean(data.unit, 40), clean(data.rank, 20), clean(data.equip, 20),
+        clean(data.mode, 20), clean(data.stage, 20), clean(data.item, 40), clean(data.kind, 20),
+        data.completed ? "是" : "否", num(data.hints), num(data.errors),
+        data.ms == null || data.ms === "" ? "" : Math.round(Number(data.ms) / 1000),
+        num(data.score), num(data.merit), clean(data.note, 200), toDate(data.at)
+      ]);
+      return out("ok");
     }
 
     if (data.type === "feedback") {
